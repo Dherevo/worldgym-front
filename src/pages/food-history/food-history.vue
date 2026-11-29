@@ -36,15 +36,25 @@
         </ul>
         <p class="fh-hint">{{ $t('nutrition.cal.hint') }}</p>
 
-        <div class="fh-list" v-if="rows.length">
+        <div class="fh-list" v-if="weeks.length">
             <h2>{{ $t('nutrition.cal.listTitle') }}</h2>
-            <button v-for="r in rows" :key="r.date" type="button" class="fh-row" :class="{ today: r.today }" @click="openDay(r.date)">
-                <span class="fh-rdate">{{ r.label }}</span>
-                <span class="fh-rnum"><b>{{ r.eaten || '—' }}</b><small>{{ $t('nutrition.eatenShort') }}</small></span>
-                <span class="fh-rnum"><b>{{ r.burned ?? '—' }}</b><small>{{ $t('nutrition.burnedShort') }}</small></span>
-                <span class="fh-rnum"><b>{{ r.protein || '—' }}</b><small>{{ $t('nutrition.proteinShort') }}</small></span>
-                <span class="fh-rbal" :class="{ minus: r.balance !== null && r.balance < 0, plus: r.balance !== null && r.balance > 0 }">{{ r.balance === null ? '' : (r.balance > 0 ? '+' : '') + r.balance }}</span>
-            </button>
+            <template v-for="w in weeks" :key="w.key">
+                <div class="fh-week">
+                    <span class="fh-wlabel">{{ w.label }}</span>
+                    <span class="fh-wstat" v-if="w.protein !== null"><b>{{ w.protein }} g</b><small>{{ $t('nutrition.cal.weekProtein') }}</small></span>
+                    <span class="fh-wstat" v-if="w.balance !== null">
+                        <b :class="{ minus: w.balance < 0, plus: w.balance > 0 }">{{ (w.balance > 0 ? '+' : '') + w.balance }}</b>
+                        <small>{{ w.balance < 0 ? $t('nutrition.cal.weekDeficit') : $t('nutrition.cal.weekSurplus') }}</small>
+                    </span>
+                </div>
+                <button v-for="r in w.rows" :key="r.date" type="button" class="fh-row" :class="{ today: r.today }" @click="openDay(r.date)">
+                    <span class="fh-rdate">{{ r.label }}</span>
+                    <span class="fh-rnum"><b>{{ r.eaten || '—' }}</b><small>{{ $t('nutrition.eatenShort') }}</small></span>
+                    <span class="fh-rnum"><b>{{ r.burned ?? '—' }}</b><small>{{ $t('nutrition.burnedShort') }}</small></span>
+                    <span class="fh-rnum"><b>{{ r.protein || '—' }}</b><small>{{ $t('nutrition.proteinShort') }}</small></span>
+                    <span class="fh-rbal" :class="{ minus: r.balance !== null && r.balance < 0, plus: r.balance !== null && r.balance > 0 }">{{ r.balance === null ? '' : (r.balance > 0 ? '+' : '') + r.balance }}</span>
+                </button>
+            </template>
         </div>
     </div>
 </template>

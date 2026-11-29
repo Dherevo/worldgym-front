@@ -7,6 +7,8 @@ import { loadEnergyDay } from "@/modules/energyDay";
 
 interface Row { date: string; label: string; eaten: number; burned: number | null; protein: number; balance: number | null; today: boolean }
 
+interface Week { key: string; label: string; rows: Row[]; protein: number | null; balance: number | null }
+
 interface Cell { date: string; day: number; kcal: number; state: 'ok' | 'over' | 'low' | 'none'; today: boolean; future: boolean }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -108,6 +110,33 @@ class FoodHistoryPage extends Vue {
                 };
             })
             .sort((a: Row, b: Row) => b.date.localeCompare(a.date));
+    }
+
+    // The same days grouped by week (Monday to Sunday, only the days of the month shown), newest first. A week's protein is the
+    // average of its logged days and its balance the average of the days with food and burned calories (days not logged are not counted)
+    get weeks(): Week[] {
+        const out: Week[] = [];
+        const short = { day: 'numeric', month: 'short' } as const;
+        for (const r of this.rows) {
+            const [y, mo, d] = r.date.split('-').map(Number);
+            const monday = new Date(y, mo - 1, d - (new Date(y, mo - 1, d).getDay() + 6) % 7);
+            const key = `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`;
+            let w = out.find(x => x.key === key);
+            if (!w) {
+                const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+                w = { key, label: `${monday.toLocaleDateString(undefined, short)} – ${sunday.toLocaleDateString(undefined, short)}`, rows: [], protein: null, balance: null };
+                out.push(w);
+            }
+            w.rows.push(r);
+        }
+
+        for (const w of out) {
+            const eaten = w.rows.filter(r => r.eaten > 0);
+            if (eaten.length) w.protein = Math.round(eaten.reduce((s, r) => s + r.protein, 0) / eaten.length);
+            const bal = w.rows.filter(r => r.balance !== null);
+            if (bal.length) w.balance = Math.round(bal.reduce((s, r) => s + (r.balance as number), 0) / bal.length);
+        }
+        return out;
     }
 
     // Days with food logged, the averages over them, and the days that reached the minimum protein (null without the data for the goal)
