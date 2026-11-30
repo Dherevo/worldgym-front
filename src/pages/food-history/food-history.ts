@@ -7,11 +7,13 @@ import { loadEnergyDay } from "@/modules/energyDay";
 
 interface Row { date: string; label: string; eaten: number; burned: number | null; protein: number; balance: number | null; today: boolean }
 
-interface Week { key: string; label: string; rows: Row[]; protein: number | null; balance: number | null }
+// weight: kg change between the weighings that open and close the week, expected: kg the average deficit predicts, fast: lost more than 1 % of the weight
+interface Week { key: string; label: string; rows: Row[]; protein: number | null; balance: number | null; weight: string | null; expected: string | null; fast: boolean }
 
 interface Cell { date: string; day: number; kcal: number; state: 'ok' | 'over' | 'low' | 'none'; today: boolean; future: boolean }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+const localDateOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // Month calendar of what was eaten: every day with its calories and whether it ended inside the goal saved for it.
 // Tapping a day opens Menjar on that day
@@ -23,9 +25,24 @@ class FoodHistoryPage extends Vue {
     items: any[] = [];
     loading = false;
     request = 0;
+    weights: { date: string; weight_kg: number }[] = [];
 
     created() {
         this.load();
+        http.get('/measurements').then((res: any) => { this.weights = res.items ?? []; }).catch(() => {});
+    }
+
+    // The first weighing from that day up to two days later (the Monday one, or the day after if it was missed)
+    weighingFrom(date: string): { date: string; kg: number } | null {
+        const [y, m, d] = date.split('-').map(Number);
+        const end = localDateOf(new Date(y, m - 1, d + 2));
+        const w = this.weights.find(x => String(x.date).slice(0, 10) >= date && String(x.date).slice(0, 10) <= end);
+        return w ? { date: String(w.date).slice(0, 10), kg: Number(w.weight_kg) } : null;
+    }
+
+    kgLabel(n: number): string {
+        const s = (Math.round(n * 10) / 10).toFixed(1);
+        return (n > 0 ? '+' : '') + (translate.currentLanguage === 'en' ? s : s.replace('.', ','));
     }
 
     get monthLabel(): string {
@@ -124,7 +141,7 @@ class FoodHistoryPage extends Vue {
             let w = out.find(x => x.key === key);
             if (!w) {
                 const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-                w = { key, label: `${monday.toLocaleDateString(undefined, short)} – ${sunday.toLocaleDateString(undefined, short)}`, rows: [], protein: null, balance: null };
+                w = { key, label: `${monday.toLocaleDateString(undefined, short)} – ${sunday.toLocaleDateString(undefined, short)}`, rows: [], protein: null, balance: null, weight: null, expected: null, fast: false };
                 out.push(w);
             }
             w.rows.push(r);
@@ -135,6 +152,19 @@ class FoodHistoryPage extends Vue {
             if (eaten.length) w.protein = Math.round(eaten.reduce((s, r) => s + r.protein, 0) / eaten.length);
             const bal = w.rows.filter(r => r.balance !== null);
             if (bal.length) w.balance = Math.round(bal.reduce((s, r) => s + (r.balance as number), 0) / bal.length);
+
+            // Real change between this week's weighing and the next one, against the one the deficit predicts. Needs both weighings
+            // 6-8 days apart and at least 5 days with a balance, otherwise the comparison would be unfair
+            if (bal.length < 5 || w.balance === null) continue;
+            const next = new Date(Number(w.key.slice(0, 4)), Number(w.key.slice(5, 7)) - 1, Number(w.key.slice(8, 10)) + 7);
+            const a = this.weighingFrom(w.key), b = this.weighingFrom(localDateOf(next));
+            if (!a || !b) continue;
+            const span = (new Date(b.date + 'T00:00:00').getTime() - new Date(a.date + 'T00:00:00').getTime()) / 86400000;
+            if (span < 6 || span > 8) continue;
+            const real = b.kg - a.kg;
+            w.weight = this.kgLabel(real);
+            w.expected = this.kgLabel((w.balance * 7) / 7700);
+            w.fast = real < 0 && -real / a.kg > 0.01;
         }
         return out;
     }

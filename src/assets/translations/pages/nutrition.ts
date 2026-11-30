@@ -131,7 +131,7 @@ export default {
         toToday: 'Tornar a avui',
         historyBtn: 'Historial',
         cal: {
-            listTitle: 'Dies del mes', weekProtein: 'prot. mitjana/dia', weekDeficit: 'dèficit mitjà/dia', weekSurplus: 'superàvit mitjà/dia', title: 'Alimentació', prevMonth: 'Mes anterior', nextMonth: 'Mes següent', logged: 'Dies registrats', avgKcal: 'Mitjana kcal', avgProtein: 'Mitjana proteïna (g)', proteinDays: 'Dies amb proteïna assolida', state: { ok: 'Dins de l\'objectiu', over: 'Per sobre', low: 'Per sota', none: 'Sense dades' }, hint: 'Toca un dia per veure què vas menjar i corregir-ho.' },
+            listTitle: 'Dies del mes', weekProtein: 'prot. mitjana/dia', weekDeficit: 'dèficit mitjà/dia', weekSurplus: 'superàvit mitjà/dia', weekWeight: 'Pes', weekExpected: 'previst pel dèficit', title: 'Alimentació', prevMonth: 'Mes anterior', nextMonth: 'Mes següent', logged: 'Dies registrats', avgKcal: 'Mitjana kcal', avgProtein: 'Mitjana proteïna (g)', proteinDays: 'Dies amb proteïna assolida', state: { ok: 'Dins de l\'objectiu', over: 'Per sobre', low: 'Per sota', none: 'Sense dades' }, hint: 'Toca un dia per veure què vas menjar i corregir-ho.' },
         historyHint: 'Toca un dia per veure què vas menjar i corregir-ho.',
         periodIron: "Aquests dies de regla va bé menjar aliments rics en ferro: llenties, cigrons, carn vermella, ous o espinacs. Amb vitamina C (taronja, kiwi) s'absorbeix millor.",
         noPlants: 'Fa 7 dies que no apuntes cap verdura ni fruita. Posa\'n una ració a cada àpat principal.',
@@ -152,6 +152,7 @@ export default {
                 faster: 'Perds més ràpid del que diu el dèficit: pot ser aigua o que menges menys del que apuntes. Vigila que no sigui massa ràpid.',
             },
             empty: 'Apunta el pes un cop per setmana per veure si la tendència coincideix amb el dèficit.',
+            fastPace: 'Vas perdent {{n}} kg/setmana ({{pct}} % del pes): és massa ràpid. Passat l\'1 % a la setmana es pot perdre múscul. Menja una mica més, uns 150-250 kcal al dia, i mantén la proteïna.',
             log: 'Apuntar pes',
         },
         calc: {
@@ -317,7 +318,7 @@ export default {
         toToday: 'Volver a hoy',
         historyBtn: 'Historial',
         cal: {
-            listTitle: 'Días del mes', weekProtein: 'prot. media/día', weekDeficit: 'déficit medio/día', weekSurplus: 'superávit medio/día', title: 'Alimentación', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', logged: 'Días registrados', avgKcal: 'Media kcal', avgProtein: 'Media proteína (g)', proteinDays: 'Días con proteína alcanzada', state: { ok: 'Dentro del objetivo', over: 'Por encima', low: 'Por debajo', none: 'Sin datos' }, hint: 'Toca un día para ver qué comiste y corregirlo.' },
+            listTitle: 'Días del mes', weekProtein: 'prot. media/día', weekDeficit: 'déficit medio/día', weekSurplus: 'superávit medio/día', weekWeight: 'Peso', weekExpected: 'previsto por el déficit', title: 'Alimentación', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', logged: 'Días registrados', avgKcal: 'Media kcal', avgProtein: 'Media proteína (g)', proteinDays: 'Días con proteína alcanzada', state: { ok: 'Dentro del objetivo', over: 'Por encima', low: 'Por debajo', none: 'Sin datos' }, hint: 'Toca un día para ver qué comiste y corregirlo.' },
         historyHint: 'Toca un día para ver qué comiste y corregirlo.',
         periodIron: "Estos días de regla conviene comer alimentos ricos en hierro: lentejas, garbanzos, carne roja, huevos o espinacas. Con vitamina C (naranja, kiwi) se absorbe mejor.",
         noPlants: 'Hace 7 días que no apuntas ninguna verdura ni fruta. Pon una ración en cada comida principal.',
@@ -338,6 +339,7 @@ export default {
                 faster: 'Pierdes más rápido de lo que dice el déficit: puede ser agua o que comes menos de lo que apuntas. Vigila que no sea demasiado rápido.',
             },
             empty: 'Apunta el peso una vez por semana para ver si la tendencia coincide con el déficit.',
+            fastPace: 'Estás perdiendo {{n}} kg/semana ({{pct}} % del peso): es demasiado rápido. Pasado el 1 % semanal se puede perder músculo. Come algo más, unas 150-250 kcal al día, y mantén la proteína.',
             log: 'Apuntar peso',
         },
         calc: {
@@ -503,7 +505,7 @@ export default {
         toToday: 'Back to today',
         historyBtn: 'History',
         cal: {
-            listTitle: 'Days of the month', weekProtein: 'avg protein/day', weekDeficit: 'avg deficit/day', weekSurplus: 'avg surplus/day', title: 'Nutrition', prevMonth: 'Previous month', nextMonth: 'Next month', logged: 'Days logged', avgKcal: 'Average kcal', avgProtein: 'Average protein (g)', proteinDays: 'Days protein goal met', state: { ok: 'Within the goal', over: 'Above', low: 'Below', none: 'No data' }, hint: 'Tap a day to see what you ate and fix it.' },
+            listTitle: 'Days of the month', weekProtein: 'avg protein/day', weekDeficit: 'avg deficit/day', weekSurplus: 'avg surplus/day', weekWeight: 'Weight', weekExpected: 'expected from the deficit', title: 'Nutrition', prevMonth: 'Previous month', nextMonth: 'Next month', logged: 'Days logged', avgKcal: 'Average kcal', avgProtein: 'Average protein (g)', proteinDays: 'Days protein goal met', state: { ok: 'Within the goal', over: 'Above', low: 'Below', none: 'No data' }, hint: 'Tap a day to see what you ate and fix it.' },
         historyHint: 'Tap a day to see what you ate and fix it.',
         periodIron: "On your period days it helps to eat iron-rich food: lentils, chickpeas, red meat, eggs or spinach. Vitamin C (orange, kiwi) helps you absorb it better.",
         noPlants: 'It has been 7 days without any vegetable or fruit logged. Add a serving to each main meal.',
@@ -524,6 +526,7 @@ export default {
                 faster: 'You are losing faster than the deficit says: it can be water or eating less than you log. Make sure it is not too fast.',
             },
             empty: 'Log your weight once a week to see if the trend matches the deficit.',
+            fastPace: 'You are losing {{n}} kg/week ({{pct}} % of your weight): that is too fast. Above 1 % a week you can lose muscle. Eat a little more, about 150-250 kcal a day, and keep your protein up.',
             log: 'Log weight',
         },
         calc: {

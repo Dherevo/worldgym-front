@@ -46,6 +46,7 @@
                         <b :class="{ minus: w.balance < 0, plus: w.balance > 0 }">{{ (w.balance > 0 ? '+' : '') + w.balance }}</b>
                         <small>{{ w.balance < 0 ? $t('nutrition.cal.weekDeficit') : $t('nutrition.cal.weekSurplus') }}</small>
                     </span>
+                    <span class="fh-wnote" v-if="w.weight !== null" :class="{ fast: w.fast }">{{ $t('nutrition.cal.weekWeight') }} <b>{{ w.weight }} kg</b> · {{ $t('nutrition.cal.weekExpected') }} <b>{{ w.expected }} kg</b></span>
                 </div>
                 <button v-for="r in w.rows" :key="r.date" type="button" class="fh-row" :class="{ today: r.today }" @click="openDay(r.date)">
                     <span class="fh-rdate">{{ r.label }}</span>
