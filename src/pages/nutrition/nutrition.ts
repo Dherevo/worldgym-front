@@ -255,6 +255,16 @@ class NutritionPage extends Vue {
         return { latest: last.weight_kg, date: last.date, perWeek };
     }
 
+    // Losing more than 1 % of the body weight a week is too fast (muscle goes too): the figures for the warning, or null
+    get fastPace(): { n: string; pct: string } | null {
+        const t = this.weightTrend;
+        if (!t || t.perWeek === null || t.perWeek >= 0) return null;
+        const pct = (-t.perWeek / t.latest) * 100;
+        if (pct <= 1) return null;
+        const fmt = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace('.', translate.currentLanguage === 'en' ? '.' : ',');
+        return { n: fmt(-t.perWeek), pct: fmt(pct) };
+    }
+
     // Average deficit (kcal/day) of the logged, finished days of the history; null with fewer than 3 days. Positive = deficit.
     get avgDeficit(): number | null {
         // Today is left out: it is not finished, so its deficit would look bigger than it ends up
