@@ -596,6 +596,9 @@
                         padding: 0.45rem 0.75rem;
                         border-bottom: 1px solid var(--border-subtle);
                     }
+                    // The set being edited is a form over the whole row, not a grid of 4 columns (this rule is nested deeper than the one
+                    // below the page, so without it the form got squeezed into the 1.6rem column of "#" and nothing could be typed)
+                    .set-row-editing { display: block; padding: 0; }
                     > .set-row:last-child, > .swipe-row:last-child .set-row { border-bottom: none; }
                     .swipe-row, .sr-btn.del { border-radius: 0; }
                     // The dots of each row take room on the right: the header keeps the same columns
