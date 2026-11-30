@@ -351,26 +351,6 @@ class FoodAddPage extends Vue {
         return Math.round((s.food.kcal_100 ?? 0) * (s.food.unit === 'u' ? s.amount : s.amount / 100));
     }
 
-    // One tap adds the food with the amount of the last time
-    quickAdd(s: { food: any; amount: number }) {
-        if (this.saving) return;
-        this.saving = true;
-        const k = s.food.unit === 'u' ? s.amount : s.amount / 100;
-        const protein = Math.round((s.food.protein_100 ?? 0) * k * 10) / 10;
-        http.post('/nutrition/entries').data({
-            meal: this.meal, date: this.date,
-            name: `${String(s.food.name).slice(0, 120)} (${s.amount} ${this.unitLabel(s.food)})`,
-            kcal: this.suggestionKcal(s), protein_g: protein || null, food_id: s.food.id, amount: s.amount,
-        })
-        .then(() => {
-            if (!this.addedFoods.includes(s.food.id)) this.addedFoods.push(s.food.id);
-            this.goalsLoaded = false;
-            App.notification(translate.get('foodAdd.addedTo', { name: s.food.name, meal: translate.get('nutrition.meals.' + this.meal).toLowerCase() })).show();
-        })
-        .catch(() => App.notification(translate.get('foodAdd.errors.add')).setType('error').show())
-        .finally(() => { this.saving = false; });
-    }
-
     get listed(): any[] {
         return this.foods;
     }
@@ -694,6 +674,8 @@ class FoodAddPage extends Vue {
             this.goalsLoaded = false;
             App.notification(translate.get('foodAdd.addedTo', { name: s.food.name, meal: translate.get('nutrition.meals.' + this.meal).toLowerCase() })).show();
             this.sheet = null;
+            // Back to the Food screen, on the day that was being filled in (replace: back from there does not return here)
+            this.$router.replace({ path: '/nutrition', query: this.date === localDate() ? {} : { date: this.date } });
         })
         .catch(() => App.notification(translate.get('foodAdd.errors.add')).setType('error').show())
         .finally(() => { this.saving = false; });

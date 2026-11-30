@@ -87,7 +87,7 @@
                     <h2>{{ $t('foodAdd.suggestionsOf', { meal: $t('nutrition.meals.' + meal).toLowerCase() }) }}</h2>
                     <ul class="fa-list">
                         <li v-for="s in suggestions" :key="'s' + s.food.id">
-                            <button type="button" class="fa-row" :disabled="saving" @click="quickAdd(s)">
+                            <button type="button" class="fa-row" @click="openSheet(s.food, s.amount)">
                                 <img v-if="s.food.image_url" class="fa-thumb" :src="s.food.image_url" alt="" loading="lazy" />
                                 <span v-else class="fa-thumb fa-thumb-empty">🍽</span>
                                 <span class="fa-main">
