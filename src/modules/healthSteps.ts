@@ -7,6 +7,7 @@ import { isApp, platform } from "@/modules/platform";
 // Only works in the installed app: in the browser everything answers "unavailable".
 
 const PERMISSIONS: any = ['READ_STEPS'];
+const MAX_DAILY_STEPS = 60000;
 
 export type HealthState = 'unavailable' | 'denied' | 'ready';
 
@@ -73,7 +74,11 @@ export async function readSteps(days = 14): Promise<{ date: string; steps: numbe
         perDay[date] = (perDay[date] ?? 0) + Math.round(item.value ?? 0);
     }
 
-    return Object.entries(perDay).map(([date, steps]) => ({ date, steps }));
+    // A day above the limit is a corrupt record (Mi Fitness writes a bad one when a workout is marked), not real steps:
+    // it is dropped because the account only lets a day's steps go up and would keep it
+    return Object.entries(perDay)
+        .filter(([, steps]) => steps <= MAX_DAILY_STEPS)
+        .map(([date, steps]) => ({ date, steps }));
 }
 
 // Reads the phone's steps and sends them to the account (each day only goes up). Returns the days that changed and the
