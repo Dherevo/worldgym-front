@@ -28,6 +28,16 @@
         select { width: auto; border: none; background: none; color: var(--primary-color); font-size: 1.15rem; font-weight: 700; text-align: center; text-align-last: center; padding: 0.2rem; }
     }
 
+    .fa-pick {
+        display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem;
+        h2 { margin: 0 0 0.3rem; font-size: 1.1rem; text-align: center; }
+    }
+    .fa-pick-btn {
+        display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.95rem 1.1rem; cursor: pointer; font-size: 1.05rem; font-weight: 600;
+        border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface-2); color: var(--text-color); text-align: left;
+        svg.icon { width: 20px; height: 20px; color: var(--primary-color); }
+    }
+
     .fa-tabs, .fa-subs {
         display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem;
         &::-webkit-scrollbar { display: none; }

@@ -29,6 +29,7 @@ export default {
         perUnit: 'per unitat',
         added: 'Afegit',
         addedTo: '{{name}} afegit a {{meal}}',
+        whichMeal: 'A quin àpat ho vols afegir?',
         done: 'Fet',
         sheet: {
             quantity: 'Quantitat',
@@ -126,6 +127,7 @@ export default {
         perUnit: 'por unidad',
         added: 'Añadido',
         addedTo: '{{name}} añadido a {{meal}}',
+        whichMeal: '¿A qué comida quieres añadirlo?',
         done: 'Hecho',
         sheet: {
             quantity: 'Cantidad',
@@ -223,6 +225,7 @@ export default {
         perUnit: 'per unit',
         added: 'Added',
         addedTo: '{{name}} added to {{meal}}',
+        whichMeal: 'Which meal do you want to add it to?',
         done: 'Done',
         sheet: {
             quantity: 'Quantity',

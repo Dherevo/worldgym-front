@@ -152,7 +152,6 @@
 
     .quick-add { display: flex; flex-direction: column; gap: 0.5rem; }
     .quick-btn { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 700; border-radius: 999px; }
-    .quick-ask { margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
     .quick-meals { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
     .quick-chip {
         flex: none; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 0.82rem; font-weight: 600;

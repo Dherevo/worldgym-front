@@ -44,6 +44,12 @@ class FoodAddPage extends Vue {
     readonly isApp = isApp;
 
     meal = 'breakfast';
+    // Without a meal in the route the screen first asks which one to add to
+    mealChosen = true;
+    readonly mealIcons: Record<string, string> = {
+        breakfast: 'awesome-solid/mug-saucer', lunch: 'awesome-solid/utensils', snack: 'awesome-solid/apple-whole',
+        dinner: 'awesome-solid/moon', other: 'awesome-solid/bowl-food',
+    };
     date = localDate();
 
     categories: FoodCategory[] = [];
@@ -110,11 +116,17 @@ class FoodAddPage extends Vue {
     created() {
         const q: any = this.$route.query;
         if (MEALS.includes(q.meal)) this.meal = q.meal;
+        else this.mealChosen = false;
         if (/^\d{4}-\d{2}-\d{2}$/.test(q.date ?? '') && q.date <= localDate()) this.date = q.date;
 
         loadFoodCategories().then(list => { this.categories = list; });
         this.loadSuggestions();
         this.reload();
+    }
+
+    pickMeal(m: string) {
+        this.meal = m;
+        this.mealChosen = true;
     }
 
     beforeUnmount() {
