@@ -180,7 +180,6 @@ class NutritionPage extends Vue {
     selectDay(date: string) {
         if (date > localDate() || date === this.date) return;
         this.date = date;
-        this.pickingMeal = false;
         this.adding = null;
         this.load();
     }
@@ -315,12 +314,10 @@ class NutritionPage extends Vue {
         return Math.round(this.entriesOf(meal).reduce((sum, e) => sum + (Number(e.protein_g) || 0), 0));
     }
 
-    // The top button opens the meal picker (no automatic meal)
-    pickingMeal = false;
-
     // Adding food to a meal is its own screen
-    openAdd(meal: string) {
-        this.$router.push({ path: '/nutrition/add', query: { meal, date: this.date } });
+    // Without a meal, the add screen asks which one first
+    openAdd(meal?: string) {
+        this.$router.push({ path: '/nutrition/add', query: meal ? { meal, date: this.date } : { date: this.date } });
     }
 
     openEdit(e: any) {

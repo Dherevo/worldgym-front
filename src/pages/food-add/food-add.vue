@@ -4,13 +4,21 @@
             <header class="fa-head">
                 <BackButton class="fa-back" :label="''" @click="back()" />
                 <div class="fa-meal">
-                    <select v-model="meal" :aria-label="$t('foodAdd.meal')">
+                    <select v-if="mealChosen" v-model="meal" :aria-label="$t('foodAdd.meal')">
                         <option v-for="m in meals" :key="m" :value="m">{{ $t('nutrition.meals.' + m) }}</option>
                     </select>
                     <small v-if="dateLabel" class="muted">{{ dateLabel }}</small>
                 </div>
             </header>
 
+            <div v-if="!mealChosen" class="fa-pick">
+                <h2>{{ $t('foodAdd.whichMeal') }}</h2>
+                <button v-for="m in meals" :key="m" type="button" class="fa-pick-btn" @click="pickMeal(m)">
+                    <svg-icon :name="mealIcons[m] ?? mealIcons.other" /><span>{{ $t('nutrition.meals.' + m) }}</span>
+                </button>
+            </div>
+
+            <template v-if="mealChosen">
             <SearchInput class="fa-search" v-model="query" @input="onQuery()" :placeholder="$t('foodAdd.search')" />
 
             <div class="fa-segrow">
@@ -370,6 +378,7 @@
                     </div>
                 </div>
             </div>
+            </template>
         </div>
     </AppPage>
 </template>
