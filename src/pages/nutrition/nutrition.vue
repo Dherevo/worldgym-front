@@ -27,9 +27,10 @@
             </button>
 
             <div v-if="day" class="quick-add">
-                <button type="button" class="btn quick-btn" @click="openAdd(quickMeal)">+ {{ $t('nutrition.addTo', { meal: $t('nutrition.meals.' + quickMeal).toLowerCase() }) }}</button>
-                <div class="quick-meals" role="radiogroup" :aria-label="$t('nutrition.quickMeal')">
-                    <button v-for="m in meals" :key="m" type="button" role="radio" :aria-checked="m === quickMeal" class="quick-chip" :class="{ active: m === quickMeal }" @click="quickPick = m">
+                <button type="button" class="btn quick-btn" :aria-expanded="pickingMeal" @click="pickingMeal = !pickingMeal">+ {{ $t('nutrition.addFood') }}</button>
+                <p v-if="pickingMeal" class="quick-ask">{{ $t('nutrition.whereToAdd') }}</p>
+                <div v-if="pickingMeal" class="quick-meals" role="group" :aria-label="$t('nutrition.quickMeal')">
+                    <button v-for="m in meals" :key="m" type="button" class="quick-chip" @click="openAdd(m)">
                         <svg-icon :name="mealIcon(m)" /><span>{{ $t('nutrition.meals.' + m) }}</span>
                     </button>
                 </div>
