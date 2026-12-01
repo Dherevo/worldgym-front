@@ -8,7 +8,7 @@ import { loadEnergyDay } from "@/modules/energyDay";
 interface Row { date: string; label: string; eaten: number; burned: number | null; protein: number; balance: number | null; today: boolean }
 
 // weight: kg change between the weighings that open and close the week, expected: kg the average deficit predicts, fast: lost more than 1 % of the weight
-interface Week { key: string; label: string; rows: Row[]; protein: number | null; balance: number | null; weight: string | null; expected: string | null; fast: boolean }
+interface Week { key: string; label: string; rows: Row[]; protein: number | null; balance: number | null; weight: string | null; expected: string | null; fat: string | null; fast: boolean }
 
 interface Cell { date: string; day: number; kcal: number; state: 'ok' | 'over' | 'low' | 'none'; today: boolean; future: boolean }
 
@@ -141,7 +141,7 @@ class FoodHistoryPage extends Vue {
             let w = out.find(x => x.key === key);
             if (!w) {
                 const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-                w = { key, label: `${monday.toLocaleDateString(undefined, short)} – ${sunday.toLocaleDateString(undefined, short)}`, rows: [], protein: null, balance: null, weight: null, expected: null, fast: false };
+                w = { key, label: `${monday.toLocaleDateString(undefined, short)} – ${sunday.toLocaleDateString(undefined, short)}`, rows: [], protein: null, balance: null, weight: null, expected: null, fat: null, fast: false };
                 out.push(w);
             }
             w.rows.push(r);
@@ -152,6 +152,8 @@ class FoodHistoryPage extends Vue {
             if (eaten.length) w.protein = Math.round(eaten.reduce((s, r) => s + r.protein, 0) / eaten.length);
             const bal = w.rows.filter(r => r.balance !== null);
             if (bal.length) w.balance = Math.round(bal.reduce((s, r) => s + (r.balance as number), 0) / bal.length);
+            // Fat the average balance equals over a week (7700 kcal per kg), shown beside the balance even before the next weighing
+            if (w.balance !== null) w.fat = this.kgLabel((w.balance * 7) / 7700);
 
             // Real change between this week's weighing and the next one, against the one the deficit predicts. Needs both weighings
             // 6-8 days apart and at least 5 days with a balance, otherwise the comparison would be unfair
