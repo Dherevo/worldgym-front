@@ -38,7 +38,7 @@ class EnergyBar extends Vue {
 
     // Today is not over, so its balance only counts what was eaten so far
     get isToday(): boolean {
-        return this.day.date === localDate();
+        return this.day.date >= localDate();
     }
 
     get balance(): number {

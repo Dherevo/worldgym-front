@@ -2,7 +2,7 @@ import { Component, Vue, Watch, toNative } from "vue-facing-decorator";
 import { http, App, translate } from "lib";
 import EnergyBar from "@/components/energy-bar/energy-bar.vue";
 import WaterCard from "@/components/water-card/water-card.vue";
-import localDate from "@/modules/localDate";
+import localDate, { localTomorrow } from "@/modules/localDate";
 import { loadEnergyDay, recalcPastDay } from "@/modules/energyDay";
 import userStore from "@/modules/userStore";
 import SwipeRow from "@/components/swipe-row/swipe-row.vue";
@@ -60,7 +60,7 @@ class NutritionPage extends Vue {
     created() {
         // Coming from the calendar of Progrés: /nutrition?date=Y-m-d opens that day
         const wanted = String(this.$route?.query?.date ?? '');
-        if (/^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= localDate()) this.date = wanted;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(wanted) && wanted <= localTomorrow()) this.date = wanted;
         this.load();
         this.checkWeight();
         this.checkPeriod();
@@ -133,7 +133,7 @@ class NutritionPage extends Vue {
         from.setDate(from.getDate() - 6);
         const start = localDate(from);
 
-        const logged = this.history.filter((h: any) => h.date >= start && h.kcal > 0);
+        const logged = this.history.filter((h: any) => h.date >= start && h.date <= localDate() && h.kcal > 0);
         if (logged.length < 3 || logged.some((h: any) => h.plant === undefined)) return false;
         return logged.every((h: any) => !h.plant);
     }
@@ -166,19 +166,18 @@ class NutritionPage extends Vue {
         const sel = new Date(this.date + 'T00:00:00');
         const monday = new Date(sel);
         monday.setDate(sel.getDate() - ((sel.getDay() + 6) % 7));
-        const today = localDate();
         const logged = new Set(this.history.filter((h: any) => h.kcal > 0).map((h: any) => h.date));
 
         return Array.from({ length: 7 }, (_, i) => {
             const d = new Date(monday);
             d.setDate(monday.getDate() + i);
             const date = localDate(d);
-            return { date, letter: d.toLocaleDateString(undefined, { weekday: 'narrow' }).toUpperCase(), logged: logged.has(date), selected: date === this.date, future: date > today };
+            return { date, letter: d.toLocaleDateString(undefined, { weekday: 'narrow' }).toUpperCase(), logged: logged.has(date), selected: date === this.date, future: date > localTomorrow() };
         });
     }
 
     selectDay(date: string) {
-        if (date > localDate() || date === this.date) return;
+        if (date > localTomorrow() || date === this.date) return;
         this.date = date;
         this.adding = null;
         this.load();
