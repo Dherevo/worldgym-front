@@ -1,7 +1,7 @@
 import { Component, Vue, Watch, toNative } from "vue-facing-decorator";
 import { http, App, translate } from "lib";
 import FoodForm from "@/components/food-form/food-form.vue";
-import localDate from "@/modules/localDate";
+import localDate, { localTomorrow } from "@/modules/localDate";
 import { isApp } from "@/modules/platform";
 import userStore from "@/modules/userStore";
 import { scanBarcode } from "@/modules/barcode";
@@ -117,7 +117,7 @@ class FoodAddPage extends Vue {
         const q: any = this.$route.query;
         if (MEALS.includes(q.meal)) this.meal = q.meal;
         else this.mealChosen = false;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(q.date ?? '') && q.date <= localDate()) this.date = q.date;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(q.date ?? '') && q.date <= localTomorrow()) this.date = q.date;
 
         loadFoodCategories().then(list => { this.categories = list; });
         this.loadSuggestions();
