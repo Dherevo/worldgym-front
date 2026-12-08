@@ -9,6 +9,7 @@ interface CalendarCell {
     inMonth: boolean;
     isToday: boolean;
     kind: DayKind | null;
+    intimacy: boolean;
 }
 
 const DAY_MS = 86400000;
@@ -34,6 +35,8 @@ import SwipeRow from "@/components/swipe-row/swipe-row.vue";
 class CyclePage extends Vue {
 
     periods: any[] = [];
+    intimacy: any[] = [];
+    delay: any = null;
     cycles: any[] = [];
     cycleLength = 28;
     phase: any = null;
@@ -53,6 +56,12 @@ class CyclePage extends Vue {
     endDate = '';
     saving = false;
 
+    // Intercourse log modal (protected: null = not said)
+    showIntimacy = false;
+    intimacyEditing = false;
+    intimacyDay = '';
+    intimacyProtected: boolean | null = null;
+
     readonly todayStr = ymd(new Date());
 
     created() {
@@ -69,6 +78,8 @@ class CyclePage extends Vue {
 
     apply(res: any) {
         this.periods = res.periods ?? [];
+        this.intimacy = res.intimacy ?? [];
+        this.delay = res.delay ?? null;
         this.cycles = res.cycles ?? [];
         this.cycleLength = res.cycle_length;
         this.periodLength = res.period_length;
@@ -136,6 +147,10 @@ class CyclePage extends Vue {
         return map;
     }
 
+    get intimacyDays(): Set<string> {
+        return new Set(this.intimacy.map(i => i.date));
+    }
+
     get cells(): CalendarCell[] {
         const first = new Date(this.month.getFullYear(), this.month.getMonth(), 1);
         const offset = (first.getDay() + 6) % 7; // Monday = 0
@@ -151,6 +166,7 @@ class CyclePage extends Vue {
                 inMonth: d.getMonth() === first.getMonth(),
                 isToday: date === this.todayStr,
                 kind: this.dayKinds.get(date) ?? null,
+                intimacy: this.intimacyDays.has(date),
             };
         });
     }
@@ -213,6 +229,71 @@ class CyclePage extends Vue {
         return p.end_date
             ? `${this.formatDate(p.start_date, short)} – ${this.formatDate(p.end_date, short)}`
             : `${this.formatDate(p.start_date, short)} (${translate.get('cycle.ongoing')})`;
+    }
+
+    get delayTitle(): string {
+        if (!this.delay) return '';
+        const date = this.formatDate(this.delay.expected, { day: 'numeric', month: 'long' });
+        return this.delay.days_late === 1
+            ? translate.get('cycle.delay.lateOne', { date })
+            : translate.get('cycle.delay.late', { n: this.delay.days_late, date });
+    }
+
+    get delayContacts(): string {
+        if (!this.delay) return '';
+        if (!this.delay.contacts) return translate.get('cycle.delay.none');
+        return translate.get('cycle.delay.contacts', { n: this.delay.contacts, risky: this.delay.risky });
+    }
+
+    get delayLast(): string {
+        if (!this.delay?.last_contact) return '';
+        return translate.get('cycle.delay.last', { when: this.agoLabel(this.delay.last_contact) });
+    }
+
+    agoLabel(date: string): string {
+        const n = diffDays(this.todayStr, date);
+        if (n === 0) return translate.get('cycle.intimacy.todayLabel');
+        if (n === 1) return translate.get('cycle.intimacy.yesterdayLabel');
+        return translate.get('cycle.intimacy.daysAgo', { n });
+    }
+
+    get intimacyHistory(): any[] {
+        return [...this.intimacy].reverse().slice(0, 30);
+    }
+
+    protectionLabel(value: boolean | null): string {
+        return translate.get(value === true ? 'cycle.intimacy.yes' : value === false ? 'cycle.intimacy.no' : 'cycle.intimacy.unknown');
+    }
+
+    openIntimacy(item?: any) {
+        this.intimacyEditing = !!item;
+        this.intimacyDay = item ? item.date : this.todayStr;
+        this.intimacyProtected = item ? item.protected : null;
+        this.showIntimacy = true;
+    }
+
+    saveIntimacy() {
+        if (this.saving || !this.intimacyDay) return;
+        this.saving = true;
+
+        http.post('/cycle/intimacy')
+        .data({ day: this.intimacyDay, protected: this.intimacyProtected, date: this.todayStr })
+        .then((res: any) => {
+            this.apply(res);
+            this.showIntimacy = false;
+        })
+        .catch(() => App.notification(translate.get('cycle.intimacy.error')).setType('error').show())
+        .finally(() => { this.saving = false; });
+    }
+
+    removeIntimacy(item: any) {
+        App.confirm(translate.get('cycle.intimacy.confirmDelete', { date: this.formatDate(item.date) }))
+        .then((ok: boolean) => {
+            if (!ok) return;
+            http.delete(`/cycle/intimacy/${item.id}`)
+            .then((res: any) => this.apply(res))
+            .catch(() => App.notification(translate.get('cycle.intimacy.errorDelete')).setType('error').show());
+        });
     }
 
     openCreate() {

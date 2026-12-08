@@ -6,6 +6,7 @@
     --cy-period: #e71633;
     --cy-fertile: #22c55e;
     --cy-ovulation: #3b82f6;
+    --cy-intimacy: #a855f7;
 
     .page-header {
         display: flex;
@@ -27,6 +28,33 @@
             white-space: nowrap;
             &:hover { background: var(--primary-dark-color); }
         }
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+    .page-header .btn-secondary {
+        background: transparent;
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.55rem 1.25rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        &:hover { border-color: var(--primary-color); }
+    }
+
+    // Late period: error red, semantic like the period colour
+    .delay-card {
+        background: color-mix(in srgb, var(--cy-period) 12%, var(--surface-color));
+        border: 1px solid var(--cy-period);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1.5rem;
+        .delay-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+        .delay-value { font-size: 1.25rem; font-weight: 800; margin-top: 0.3rem; }
+        .delay-text { margin: 0.5rem 0 0; }
+        .delay-hint { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
     }
 
     .loading-text { color: var(--text-secondary); padding: 1rem 0; }
@@ -118,7 +146,19 @@
             background: var(--surface-2);
             border: 2px solid transparent;
             &.out { opacity: 0.35; }
+            position: relative;
             &.today { border-color: var(--text-color); font-weight: 800; }
+            .intimacy-dot {
+                position: absolute;
+                bottom: 5px;
+                left: 50%;
+                width: 7px;
+                height: 7px;
+                margin-left: -3.5px;
+                border-radius: 50%;
+                background: var(--cy-intimacy);
+                box-shadow: 0 0 0 1.5px var(--surface-color);
+            }
 
             &.period { background: var(--cy-period); color: #fff; }
             &.predicted {
@@ -147,6 +187,7 @@
                 &.predicted { border-color: var(--cy-period); border-style: dashed; }
                 &.fertile { background: color-mix(in srgb, var(--cy-fertile) 30%, transparent); }
                 &.ovulation { background: var(--cy-ovulation); }
+                &.intimacy { background: var(--cy-intimacy); border-radius: 50%; }
             }
         }
     }
@@ -166,6 +207,14 @@
             .history-dates { flex: 1; }
         }
         .history-swipe { margin-bottom: 0.4rem; }
+        .empty-line { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+        .protection-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            &.ok { color: var(--cy-fertile); }
+            &.risk { color: var(--cy-period); }
+        }
     }
 
     .summary .phase-card {
@@ -254,6 +303,26 @@
             }
         }
 
+        .segmented {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            button {
+                flex: 1;
+                background: var(--surface-2);
+                color: var(--text-secondary);
+                border: none;
+                border-right: 1px solid var(--border-color);
+                padding: 0.5rem 0.4rem;
+                font-size: 0.8rem;
+                font-weight: 600;
+                cursor: pointer;
+                &:last-child { border-right: none; }
+                &.active { background: var(--primary-color); color: #fff; }
+            }
+        }
+
         .modal-actions {
             display: flex;
             justify-content: flex-end;
@@ -291,8 +360,9 @@
         .calendar { order: 1; }
         .summary { order: 2; }
         .history { order: 3; }
-        .settings { order: 4; }
-        .page-header { flex-direction: column; .btn-new { width: 100%; } }
+        .intimacy-history { order: 4; }
+        .settings { order: 5; }
+        .page-header { flex-direction: column; .header-actions { width: 100%; justify-content: stretch; } .btn-new, .btn-secondary { flex: 1; } }
         .calendar { padding: 0.75rem; .day { font-size: 0.85rem; border-radius: 8px; } }
     }
 }
