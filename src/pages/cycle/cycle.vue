@@ -7,7 +7,17 @@
                     <h1>{{ $t('cycle.title') }}</h1>
                     <p class="sub">{{ $t('cycle.sub') }}</p>
                 </div>
-                <button class="btn-new" @click="openCreate()">{{ $t('cycle.logPeriod') }}</button>
+                <div class="header-actions">
+                    <button class="btn-secondary" @click="openIntimacy()">{{ $t('cycle.intimacy.add') }}</button>
+                    <button class="btn-new" @click="openCreate()">{{ $t('cycle.logPeriod') }}</button>
+                </div>
+            </div>
+
+            <div v-if="delay" class="delay-card">
+                <div class="delay-title">{{ $t('cycle.delay.title') }}</div>
+                <div class="delay-value">{{ delayTitle }}</div>
+                <p class="delay-text">{{ delayContacts }} {{ delayLast }}</p>
+                <p class="delay-hint">{{ $t('cycle.delay.hint') }}</p>
             </div>
 
             <div v-if="loading && !hasData" class="loading-text">{{ $t('cycle.loading') }}</div>
@@ -63,6 +73,7 @@
                     <div v-for="c in cells" :key="c.date" class="day"
                         :class="[c.kind, { 'out': !c.inMonth, 'today': c.isToday }]">
                         <span>{{ c.day }}</span>
+                        <i v-if="c.intimacy" class="intimacy-dot"></i>
                     </div>
                 </div>
 
@@ -71,6 +82,7 @@
                     <span class="legend-item"><i class="dot predicted"></i>{{ $t('cycle.legend.predicted') }}</span>
                     <span class="legend-item"><i class="dot fertile"></i>{{ $t('cycle.legend.fertile') }}</span>
                     <span class="legend-item"><i class="dot ovulation"></i>{{ $t('cycle.legend.ovulation') }}</span>
+                    <span class="legend-item"><i class="dot intimacy"></i>{{ $t('cycle.intimacy.legend') }}</span>
                 </div>
             </div>
 
@@ -79,6 +91,17 @@
                 <SwipeRow v-for="p in history" :key="p.id" class="history-swipe" @edit="openEdit(p)" @delete="remove(p)">
                     <div class="history-row">
                         <span class="history-dates">{{ periodRange(p) }}</span>
+                    </div>
+                </SwipeRow>
+            </div>
+
+            <div class="history intimacy-history">
+                <h3>{{ $t('cycle.intimacy.title') }}</h3>
+                <p v-if="!intimacyHistory.length" class="empty-line">{{ $t('cycle.intimacy.empty') }}</p>
+                <SwipeRow v-for="i in intimacyHistory" :key="i.id" class="history-swipe" @edit="openIntimacy(i)" @delete="removeIntimacy(i)">
+                    <div class="history-row">
+                        <span class="history-dates">{{ formatDate(i.date) }}</span>
+                        <span class="protection-tag" :class="{ ok: i.protected === true, risk: i.protected === false }">{{ protectionLabel(i.protected) }}</span>
                     </div>
                 </SwipeRow>
             </div>
@@ -117,6 +140,30 @@
                     <div class="modal-actions">
                         <button class="btn-cancel" @click="showModal = false">{{ $t('cycle.modal.cancel') }}</button>
                         <button class="btn-save" :disabled="saving || !startDate" @click="save()">
+                            {{ saving ? $t('cycle.modal.saving') : $t('cycle.modal.save') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="showIntimacy" class="modal-overlay" @click.self="showIntimacy = false">
+                <div class="modal">
+                    <h3>{{ intimacyEditing ? $t('cycle.intimacy.editTitle') : $t('cycle.intimacy.newTitle') }}</h3>
+                    <div class="form-group">
+                        <label>{{ $t('cycle.intimacy.day') }}</label>
+                        <input type="date" v-model="intimacyDay" :max="todayStr" :disabled="intimacyEditing" />
+                    </div>
+                    <div class="form-group">
+                        <label>{{ $t('cycle.intimacy.protection') }}</label>
+                        <div class="segmented">
+                            <button type="button" :class="{ active: intimacyProtected === null }" @click="intimacyProtected = null">{{ $t('cycle.intimacy.unknown') }}</button>
+                            <button type="button" :class="{ active: intimacyProtected === true }" @click="intimacyProtected = true">{{ $t('cycle.intimacy.yes') }}</button>
+                            <button type="button" :class="{ active: intimacyProtected === false }" @click="intimacyProtected = false">{{ $t('cycle.intimacy.no') }}</button>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" @click="showIntimacy = false">{{ $t('cycle.modal.cancel') }}</button>
+                        <button class="btn-save" :disabled="saving || !intimacyDay" @click="saveIntimacy()">
                             {{ saving ? $t('cycle.modal.saving') : $t('cycle.modal.save') }}
                         </button>
                     </div>
