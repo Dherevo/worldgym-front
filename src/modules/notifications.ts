@@ -37,5 +37,6 @@ export function iconOf(kind: string): string {
     if (kind.startsWith('challenge')) return 'heroicons-outline/trophy';
     if (kind === 'weekly') return 'heroicons-outline/chart-bar';
     if (kind === 'cycle') return 'heroicons-outline/calendar';
+    if (kind.startsWith('friend')) return 'heroicons-outline/users';
     return 'heroicons-outline/bell';
 }
