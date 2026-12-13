@@ -51,6 +51,8 @@ class NutritionPage extends Vue {
     // The menu of a meal (the three dots) and the dialog to copy it from / to another day
     menuMeal: string | null = null;
     copyDlg: { meal: string; mode: 'from' | 'to'; date: string } | null = null;
+    shareDlg: { meal: string; friends: { id: string; name: string; nickname: string }[]; picked: string[]; loaded: boolean } | null = null;
+    sharing = false;
     saveMealFor: string | null = null;
     saveMealName = '';
     saveMealBusy = false;
@@ -451,6 +453,30 @@ class NutritionPage extends Vue {
     menuSave(meal: string) {
         this.menuMeal = null;
         this.openSaveMeal(meal);
+    }
+
+    // Share the foods of a meal with friends: they are copied to the same meal of the same day in their diary
+    openShare(meal: string) {
+        this.menuMeal = null;
+        const dlg = { meal, friends: [] as any[], picked: [] as string[], loaded: false };
+        this.shareDlg = dlg;
+        http.get('/friends')
+        .then((res: any) => { dlg.friends = res.friends ?? []; })
+        .catch(() => App.notification(translate.get('friends.errors.load')).setType('error').show())
+        .finally(() => { dlg.loaded = true; });
+    }
+
+    confirmShare() {
+        const dlg = this.shareDlg;
+        if (!dlg || this.sharing || !dlg.picked.length) return;
+        this.sharing = true;
+        http.post('/friends/share').data({ date: this.date, meal: dlg.meal, friend_ids: dlg.picked })
+        .then(() => {
+            this.shareDlg = null;
+            App.notification(translate.get('friends.share.done')).show();
+        })
+        .catch(() => App.notification(translate.get('friends.share.error')).setType('error').show())
+        .finally(() => { this.sharing = false; });
     }
 
     // The day to copy from starts as the day before, the day to copy to as today

@@ -11,8 +11,9 @@ import { isApp } from "@/modules/platform";
 import AppPreferences from "@/components/app-preferences/app-preferences.vue";
 import BackButton from "@/components/back-button/back-button.vue";
 import PushSettings from "@/components/push-settings/push-settings.vue";
+import FriendsPanel from "@/components/friends-panel/friends-panel.vue";
 
-@Component({ components: { MeasurementsPage, AccountSettings, EnergyCard, GoalCard, UserAvatar, AppPreferences, PushSettings, BackButton } })
+@Component({ components: { MeasurementsPage, AccountSettings, EnergyCard, GoalCard, UserAvatar, AppPreferences, PushSettings, FriendsPanel, BackButton } })
 class ProfilePage extends Vue {
 
     readonly isApp = isApp;
@@ -20,7 +21,7 @@ class ProfilePage extends Vue {
 
     // The profile is a menu of sub pages (/profile/:section). Reminders and app preferences only exist in the app
     get menu(): { key: string }[] {
-        const all = ['personal', 'goals', 'body', 'reminders', 'account', 'app'];
+        const all = ['personal', 'goals', 'body', 'friends', 'reminders', 'account', 'app'];
         return all.filter(k => isApp || (k !== 'reminders' && k !== 'app')).map(key => ({ key }));
     }
 

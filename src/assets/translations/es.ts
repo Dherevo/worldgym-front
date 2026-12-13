@@ -27,6 +27,7 @@ import notFound from './pages/notFound';
 import splash from './pages/splash';
 import offline from './pages/offline';
 import push from './pages/push';
+import friends from './pages/friends';
 import weekly from './pages/weekly';
 import notifications from './pages/notifications';
 import foodAdd from './pages/foodAdd';
@@ -35,6 +36,7 @@ import common from './pages/common';
 const es = {
     layout: layout.es,
     push: push.es,
+    friends: friends.es,
     weekly: weekly.es,
     notifications: notifications.es,
     foodAdd: foodAdd.es,

@@ -87,6 +87,7 @@
                                 <ul class="meal-popup" role="menu">
                                     <li><button type="button" role="menuitem" @click="openCopy(meal, 'from')"><svg-icon name="heroicons-outline/arrow-down-tray" /><span>{{ $t('nutrition.menu.copyFrom') }}</span></button></li>
                                     <li v-if="entriesOf(meal).length"><button type="button" role="menuitem" @click="openCopy(meal, 'to')"><svg-icon name="heroicons-outline/arrow-up-tray" /><span>{{ $t('nutrition.menu.copyTo') }}</span></button></li>
+                                    <li v-if="entriesOf(meal).length"><button type="button" role="menuitem" @click="openShare(meal)"><svg-icon name="heroicons-outline/share" /><span>{{ $t('friends.share.action') }}</span></button></li>
                                     <li v-if="entriesOf(meal).length"><button type="button" role="menuitem" @click="menuSave(meal)"><svg-icon name="heroicons-outline/bookmark" /><span>{{ $t('foodAdd.saveMeal.action') }}</span></button></li>
                                 </ul>
                             </template>
@@ -164,6 +165,25 @@
                     <div class="form-actions">
                         <button type="button" class="btn-link" @click="copyDlg = null">{{ $t('nutrition.cancel') }}</button>
                         <button type="button" class="btn" :disabled="copying || !copyDlg.date || copyDlg.date > localToday || copyDlg.date === date" @click="confirmCopy()">{{ $t('nutrition.menu.copy') }}</button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="shareDlg" class="modal-backdrop" @click.self="shareDlg = null">
+                <div class="modal-box" role="dialog" aria-modal="true">
+                    <h3>{{ $t('friends.share.title', { meal: $t('nutrition.meals.' + shareDlg.meal).toLowerCase() }) }}</h3>
+                    <p v-if="!shareDlg.loaded" class="muted">…</p>
+                    <p v-else-if="!shareDlg.friends.length" class="muted">{{ $t('friends.share.noFriends') }}</p>
+                    <template v-else>
+                        <p class="muted">{{ $t('friends.share.hint') }}</p>
+                        <label v-for="f in shareDlg.friends" :key="f.id" class="share-friend">
+                            <input type="checkbox" :value="f.id" v-model="shareDlg.picked" />
+                            <span>{{ f.name }} <small>@{{ f.nickname }}</small></span>
+                        </label>
+                    </template>
+                    <div class="form-actions">
+                        <button type="button" class="btn-link" @click="shareDlg = null">{{ $t('nutrition.cancel') }}</button>
+                        <button type="button" class="btn" :disabled="sharing || !shareDlg.picked.length" @click="confirmShare()">{{ $t('friends.share.send') }}</button>
                     </div>
                 </div>
             </div>

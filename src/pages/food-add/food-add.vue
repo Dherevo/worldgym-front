@@ -308,7 +308,12 @@
                             <option v-for="m in meals" :key="m" :value="m">{{ $t('nutrition.meals.' + m) }}</option>
                         </select>
                     </label>
-                    <label class="fa-field">
+                    <label v-if="byGrams(tplSheet.t)" class="fa-field">
+                        <span>{{ $t('foodAdd.tpl.gramsEaten') }}</span>
+                        <input type="number" inputmode="decimal" min="1" max="20000" step="any" v-model="tplSheet.grams" @keyup.enter="confirmTpl()" />
+                        <small v-if="gramsPreview" class="muted">{{ gramsPreview.kcal }} kcal · {{ gramsPreview.protein }} g {{ $t('foodAdd.sheet.protein').toLowerCase() }} · {{ $t('foodAdd.tpl.ofTotal', { g: tplSheet.t.total_weight_g }) }}</small>
+                    </label>
+                    <label v-else class="fa-field">
                         <span>{{ tplSheet.t.kind === 'recipe' ? $t('foodAdd.tpl.servingsEaten') : $t('foodAdd.tpl.multiplier') }}</span>
                         <input type="number" inputmode="decimal" min="0.1" max="100" step="any" v-model="tplSheet.servings" @keyup.enter="confirmTpl()" />
                     </label>
@@ -341,6 +346,12 @@
                         </label>
                     </div>
 
+                    <label v-if="builder.kind === 'recipe'" class="fa-field">
+                        <span>{{ $t('foodAdd.tpl.weight') }}</span>
+                        <input type="number" inputmode="decimal" min="1" max="100000" step="any" v-model="builder.weight" :placeholder="builderWeightSum ? String(builderWeightSum) : ''" />
+                        <small class="muted">{{ $t('foodAdd.tpl.weightHint') }}</small>
+                    </label>
+
                     <h3>{{ $t('foodAdd.tpl.foods') }} <small class="muted">· {{ builderKcal }} kcal{{ builder.kind === 'recipe' ? ' ' + $t('foodAdd.tpl.perServing') : '' }}</small></h3>
                     <ul v-if="builder.items.length" class="fa-items">
                         <li v-for="(it, i) in builder.items" :key="i">
@@ -369,6 +380,11 @@
                         <button type="button" class="btn" @click="addBuilderItem()">{{ $t('foodAdd.sheet.addToMeal') }}</button>
                     </div>
                     <button type="button" class="btn-link fa-import" @click="importMeal()">⎘ {{ $t('foodAdd.tpl.importMeal') }}</button>
+
+                    <label v-if="builder.kind === 'recipe'" class="fa-field">
+                        <span>{{ $t('foodAdd.tpl.stepsField') }}</span>
+                        <textarea rows="5" maxlength="8000" v-model="builder.steps" :placeholder="$t('foodAdd.tpl.stepsHint')"></textarea>
+                    </label>
 
                     <p v-if="!builderValid" class="muted">{{ $t('foodAdd.tpl.hintName') }}</p>
                     <div class="fa-sheet-actions">

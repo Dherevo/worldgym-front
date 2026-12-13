@@ -1,0 +1,62 @@
+export default {
+    ca: {
+        title: 'Amics',
+        sub: 'Afegeix amics per compartir-hi el que menges: l’apuntes un cop i s’apunta als dos.',
+        addLabel: 'Afegir un amic', addPlaceholder: 'Nom d’usuari o correu', add: 'Enviar sol·licitud',
+        sent: 'Sol·licitud enviada.', nowFriends: 'Ja sou amics.',
+        incoming: 'Sol·licituds rebudes', outgoing: 'Sol·licituds enviades', mine: 'Els meus amics',
+        accept: 'Acceptar', decline: 'Rebutjar', cancel: 'Cancel·lar', remove: 'Eliminar',
+        confirmRemove: 'Vols eliminar {{name}} dels teus amics?',
+        empty: 'Encara no tens cap amic.',
+        errors: {
+            load: 'No s’han pogut carregar els amics.', notFound: 'No hem trobat cap usuari amb això.', self: 'No et pots afegir a tu mateix.',
+            already: 'Ja sou amics.', pending: 'Ja hi ha una sol·licitud pendent.', generic: 'No s’ha pogut fer.',
+        },
+        share: {
+            action: 'Compartir amb amics…', title: 'Compartir l’{{meal}} amb amics',
+            hint: 'Es copiaran els aliments a l’àpat d’aquest mateix dia dels amics que triïs, amb les mateixes quantitats.',
+            noFriends: 'Encara no tens amics. Afegeix-ne a Perfil → Amics.', send: 'Compartir', done: 'Compartit.',
+            error: 'No s’ha pogut compartir.', empty: 'Aquest àpat no té res per compartir.',
+        },
+    },
+    es: {
+        title: 'Amigos',
+        sub: 'Añade amigos para compartir lo que comes: lo apuntas una vez y se apunta a los dos.',
+        addLabel: 'Añadir un amigo', addPlaceholder: 'Nombre de usuario o correo', add: 'Enviar solicitud',
+        sent: 'Solicitud enviada.', nowFriends: 'Ya sois amigos.',
+        incoming: 'Solicitudes recibidas', outgoing: 'Solicitudes enviadas', mine: 'Mis amigos',
+        accept: 'Aceptar', decline: 'Rechazar', cancel: 'Cancelar', remove: 'Eliminar',
+        confirmRemove: '¿Quieres eliminar a {{name}} de tus amigos?',
+        empty: 'Aún no tienes ningún amigo.',
+        errors: {
+            load: 'No se han podido cargar los amigos.', notFound: 'No hemos encontrado ningún usuario con eso.', self: 'No te puedes añadir a ti mismo.',
+            already: 'Ya sois amigos.', pending: 'Ya hay una solicitud pendiente.', generic: 'No se ha podido hacer.',
+        },
+        share: {
+            action: 'Compartir con amigos…', title: 'Compartir la comida con amigos',
+            hint: 'Se copiarán los alimentos a la misma comida de este mismo día de los amigos que elijas, con las mismas cantidades.',
+            noFriends: 'Aún no tienes amigos. Añade alguno en Perfil → Amigos.', send: 'Compartir', done: 'Compartido.',
+            error: 'No se ha podido compartir.', empty: 'Esta comida no tiene nada que compartir.',
+        },
+    },
+    en: {
+        title: 'Friends',
+        sub: 'Add friends to share what you eat: log it once and it is logged for both.',
+        addLabel: 'Add a friend', addPlaceholder: 'Username or email', add: 'Send request',
+        sent: 'Request sent.', nowFriends: 'You are friends now.',
+        incoming: 'Requests received', outgoing: 'Requests sent', mine: 'My friends',
+        accept: 'Accept', decline: 'Decline', cancel: 'Cancel', remove: 'Remove',
+        confirmRemove: 'Remove {{name}} from your friends?',
+        empty: 'You have no friends yet.',
+        errors: {
+            load: 'Could not load your friends.', notFound: 'We found no user with that.', self: 'You cannot add yourself.',
+            already: 'You are already friends.', pending: 'There is a request waiting already.', generic: 'It could not be done.',
+        },
+        share: {
+            action: 'Share with friends…', title: 'Share this {{meal}} with friends',
+            hint: 'The foods are copied to the same meal of the same day of the friends you pick, with the same amounts.',
+            noFriends: 'You have no friends yet. Add some in Profile → Friends.', send: 'Share', done: 'Shared.',
+            error: 'Could not share.', empty: 'This meal has nothing to share.',
+        },
+    },
+};
