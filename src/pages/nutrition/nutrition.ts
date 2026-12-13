@@ -458,12 +458,12 @@ class NutritionPage extends Vue {
     // Share the foods of a meal with friends: they are copied to the same meal of the same day in their diary
     openShare(meal: string) {
         this.menuMeal = null;
-        const dlg = { meal, friends: [] as any[], picked: [] as string[], loaded: false };
-        this.shareDlg = dlg;
+        this.shareDlg = { meal, friends: [], picked: [], loaded: false };
+        // Always through this.shareDlg: the reactive copy, not the plain object it was made from
         http.get('/friends')
-        .then((res: any) => { dlg.friends = res.friends ?? []; })
+        .then((res: any) => { if (this.shareDlg) this.shareDlg.friends = res.friends ?? []; })
         .catch(() => App.notification(translate.get('friends.errors.load')).setType('error').show())
-        .finally(() => { dlg.loaded = true; });
+        .finally(() => { if (this.shareDlg) this.shareDlg.loaded = true; });
     }
 
     confirmShare() {
