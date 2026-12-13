@@ -162,27 +162,27 @@
                 <div class="modal-box" role="dialog" aria-modal="true">
                     <h3>{{ $t(copyDlg.mode === 'from' ? 'nutrition.menu.copyFromTitle' : 'nutrition.menu.copyToTitle', { meal: $t('nutrition.meals.' + copyDlg.meal).toLowerCase() }) }}</h3>
                     <input type="date" class="copy-date" v-model="copyDlg.date" :max="localToday" />
-                    <div class="form-actions">
-                        <button type="button" class="btn-link" @click="copyDlg = null">{{ $t('nutrition.cancel') }}</button>
+                    <div class="dlg-actions">
+                        <button type="button" class="btn-cancel" @click="copyDlg = null">{{ $t('nutrition.cancel') }}</button>
                         <button type="button" class="btn" :disabled="copying || !copyDlg.date || copyDlg.date > localToday || copyDlg.date === date" @click="confirmCopy()">{{ $t('nutrition.menu.copy') }}</button>
                     </div>
                 </div>
             </div>
 
             <div v-if="shareDlg" class="modal-backdrop" @click.self="shareDlg = null">
-                <div class="modal-box" role="dialog" aria-modal="true">
+                <div class="modal-box share-dlg" role="dialog" aria-modal="true">
                     <h3>{{ $t('friends.share.title', { meal: $t('nutrition.meals.' + shareDlg.meal).toLowerCase() }) }}</h3>
                     <p v-if="!shareDlg.loaded" class="muted">…</p>
                     <p v-else-if="!shareDlg.friends.length" class="muted">{{ $t('friends.share.noFriends') }}</p>
                     <template v-else>
                         <p class="muted">{{ $t('friends.share.hint') }}</p>
-                        <label v-for="f in shareDlg.friends" :key="f.id" class="share-friend">
+                        <label v-for="f in shareDlg.friends" :key="f.id" class="share-friend" :class="{ on: shareDlg.picked.includes(f.id) }">
                             <input type="checkbox" :value="f.id" v-model="shareDlg.picked" />
                             <span>{{ f.name }} <small>@{{ f.nickname }}</small></span>
                         </label>
                     </template>
-                    <div class="form-actions">
-                        <button type="button" class="btn-link" @click="shareDlg = null">{{ $t('nutrition.cancel') }}</button>
+                    <div class="dlg-actions">
+                        <button type="button" class="btn-cancel" @click="shareDlg = null">{{ $t('nutrition.cancel') }}</button>
                         <button type="button" class="btn" :disabled="sharing || !shareDlg.picked.length" @click="confirmShare()">{{ $t('friends.share.send') }}</button>
                     </div>
                 </div>
