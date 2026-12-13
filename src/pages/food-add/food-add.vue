@@ -379,6 +379,7 @@
                         </label>
                         <button type="button" class="btn" @click="addBuilderItem()">{{ $t('foodAdd.sheet.addToMeal') }}</button>
                     </div>
+                    <button type="button" class="btn-link fa-newfood" @click="bFoodForm = { preset: bQuery.trim() }">+ {{ $t('foodAdd.tpl.newFoodHere') }}</button>
                     <button type="button" class="btn-link fa-import" @click="importMeal()">⎘ {{ $t('foodAdd.tpl.importMeal') }}</button>
 
                     <label v-if="builder.kind === 'recipe'" class="fa-field">
@@ -395,6 +396,14 @@
                 </div>
             </div>
             </template>
+
+            <!-- A food that is not in the catalog yet, made while building a meal or recipe: it goes straight to the amount -->
+            <div v-if="bFoodForm" class="fa-backdrop" @click.self="bFoodForm = null">
+                <div class="fa-sheet" role="dialog" aria-modal="true">
+                    <h2>{{ $t('foodAdd.newFood') }}</h2>
+                    <FoodForm class="fa-foodform" :food="null" :presetName="bFoodForm.preset" presetCode="" @saved="onBuilderFoodSaved" @cancel="bFoodForm = null" />
+                </div>
+            </div>
         </div>
     </AppPage>
 </template>

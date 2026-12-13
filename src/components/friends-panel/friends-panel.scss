@@ -1,7 +1,6 @@
 .friends-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    // No box of its own: the cards sit in the profile page like those of the other sections
+    display: contents;
 
     .fp-card { display: flex; flex-direction: column; gap: 0.75rem; }
     h2, h3 { margin: 0; }
@@ -12,7 +11,18 @@
     .fp-add {
         display: flex;
         gap: 0.5rem;
-        input { flex: 1; min-width: 0; }
+        input {
+            flex: 1 1 auto; min-width: 0; width: auto; box-sizing: border-box; padding: 0.6rem 0.8rem; border-radius: 10px;
+            border: 1px solid var(--border-color); background: var(--surface-color); color: inherit; font-size: 1rem;
+        }
+        .btn { flex: none; width: auto; }
+    }
+
+    .fp-list .btn { flex: none; width: auto; min-height: 0; padding: 0.45rem 1rem; }
+    // Secondary action: outline, no fill or shadow
+    .fp-action {
+        flex: none; width: auto; min-height: 0; padding: 0.45rem 1rem; border-radius: 999px; cursor: pointer;
+        background: transparent; box-shadow: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.9rem;
     }
 
     .fp-list {

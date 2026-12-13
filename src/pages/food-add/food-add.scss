@@ -170,7 +170,10 @@
         list-style: none; margin: 0; padding: 0;
         li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid var(--border-color); &:first-child { border-top: none; } .fa-name { flex: 1; } small { color: var(--text-muted); } }
     }
-    .fa-mini { max-height: 12rem; overflow-y: auto; }
+    // Inside the sheet (a column that scrolls) these must not shrink, or they collapse to nothing
+    .fa-mini { max-height: 12rem; overflow-y: auto; flex: none; }
+    .fa-items, .fa-pick, .fa-import, .fa-newfood { flex: none; }
+    .fa-newfood { align-self: flex-start; }
     .fa-pick { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem; border: 1px dashed var(--border-color); border-radius: 10px; }
     .fa-import { align-self: flex-start; }
 }
