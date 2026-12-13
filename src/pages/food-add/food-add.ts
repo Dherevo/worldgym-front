@@ -112,6 +112,7 @@ class FoodAddPage extends Vue {
     tplToken = 0;
     tplSheet: { t: any; servings: number | string; grams: number | string } | null = null;
     builder: Builder | null = null;
+    bFoodForm: { preset: string } | null = null;
     bQuery = '';
     bResults: any[] = [];
     bTimer: any = null;
@@ -843,6 +844,13 @@ class FoodAddPage extends Vue {
         this.bPick = null;
         this.bQuery = '';
         this.bResults = [];
+    }
+
+    // A food just made for the recipe: it is picked to say how much goes in
+    onBuilderFoodSaved(food: any) {
+        this.bFoodForm = null;
+        this.bResults = [];
+        this.pickBuilderFood(food);
     }
 
     removeBuilderItem(i: number) {
