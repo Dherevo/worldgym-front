@@ -229,3 +229,5 @@
     }
 
 }
+
+.share-friend { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; small { color: var(--text-muted); } input { width: auto; } }

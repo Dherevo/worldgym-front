@@ -100,6 +100,8 @@
 
             <MeasurementsPage v-if="section === 'body'" />
 
+            <FriendsPanel v-if="section === 'friends'" />
+
             <PushSettings v-if="section === 'reminders'" />
 
             <AppPreferences v-if="section === 'app'" />

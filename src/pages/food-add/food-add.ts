@@ -21,6 +21,7 @@ interface BuilderItem {
     amount: number | null;
     kcal: number;
     protein_g: number | null;
+    unit?: string | null;
 }
 
 interface Builder {
@@ -28,6 +29,9 @@ interface Builder {
     name: string;
     kind: 'meal' | 'recipe';
     servings: number | string;
+    // Recipes: weight of the finished dish (empty = the sum of the ingredients) and how it is made, one step per line
+    weight: number | string;
+    steps: string;
     items: BuilderItem[];
 }
 
@@ -106,7 +110,7 @@ class FoodAddPage extends Vue {
     // Meals and recipes (own and shared) that match what is typed on "all foods"
     tplMatches: any[] = [];
     tplToken = 0;
-    tplSheet: { t: any; servings: number | string } | null = null;
+    tplSheet: { t: any; servings: number | string; grams: number | string } | null = null;
     builder: Builder | null = null;
     bQuery = '';
     bResults: any[] = [];
@@ -764,16 +768,34 @@ class FoodAddPage extends Vue {
         return t.items.reduce((sum: number, i: any) => sum + (i.kcal || 0), 0);
     }
 
+    // A recipe whose weight is known is eaten by grams; the rest by servings
+    byGrams(t: any): boolean {
+        return t.kind === 'recipe' && Number(t.total_weight_g) > 0;
+    }
+
     openTplSheet(t: any) {
-        this.tplSheet = { t, servings: 1 };
+        // Starts with the weight of one serving
+        const grams = this.byGrams(t) ? Math.round(t.total_weight_g / Math.max(Number(t.servings) || 1, 0.1)) : '';
+        this.tplSheet = { t, servings: 1, grams };
+    }
+
+    // What the grams on the sheet are worth: the recipe's totals divided by its weight
+    get gramsPreview(): { kcal: number; protein: number } | null {
+        const s = this.tplSheet;
+        const g = Number(s?.grams);
+        if (!s || !this.byGrams(s.t) || Number.isNaN(g) || g <= 0) return null;
+        const f = g / s.t.total_weight_g;
+        const sv = Math.max(Number(s.t.servings) || 1, 0.1);
+        return { kcal: Math.round(s.t.kcal * sv * f), protein: Math.round((s.t.protein_g ?? 0) * sv * f * 10) / 10 };
     }
 
     confirmTpl() {
         const s = this.tplSheet;
-        const n = Number(s?.servings);
-        if (!s || this.saving || Number.isNaN(n) || n < 0.1 || n > 100) return;
+        const grams = s && this.byGrams(s.t);
+        const n = Number(grams ? s?.grams : s?.servings);
+        if (!s || this.saving || Number.isNaN(n) || (grams ? n < 1 || n > 20000 : n < 0.1 || n > 100)) return;
         this.saving = true;
-        http.post(`/meal-templates/${s.t.id}/log`).data({ meal: this.meal, date: this.date, servings: n })
+        http.post(`/meal-templates/${s.t.id}/log`).data({ meal: this.meal, date: this.date, ...(grams ? { grams: n } : { servings: n }) })
         .then(() => {
             if (!this.addedTemplates.includes(s.t.id)) this.addedTemplates.push(s.t.id);
             App.notification(translate.get('foodAdd.tpl.loggedOk', { name: s.t.name })).show();
@@ -785,8 +807,8 @@ class FoodAddPage extends Vue {
 
     openBuilder(t: any | null) {
         this.builder = t
-            ? { id: t.id, name: t.name, kind: t.kind, servings: t.servings, items: t.items.map((i: any) => ({ ...i })) }
-            : { id: null, name: '', kind: this.tab === 'recipes' ? 'recipe' : 'meal', servings: 1, items: [] };
+            ? { id: t.id, name: t.name, kind: t.kind, servings: t.servings, weight: t.weight_custom ? t.total_weight_g : '', steps: (t.steps ?? []).join('\n'), items: t.items.map((i: any) => ({ ...i })) }
+            : { id: null, name: '', kind: this.tab === 'recipes' ? 'recipe' : 'meal', servings: 1, weight: '', steps: '', items: [] };
         this.bQuery = '';
         this.bResults = [];
         this.bPick = null;
@@ -816,6 +838,7 @@ class FoodAddPage extends Vue {
         this.builder.items.push({
             food_id: p.food.id, name: `${String(p.food.name).slice(0, 120)} (${a} ${this.unitLabel(p.food)})`, amount: a,
             kcal: Math.round(p.food.kcal_100 * k), protein_g: p.food.protein_100 ? Math.round(p.food.protein_100 * k * 10) / 10 : null,
+            unit: p.food.unit,
         });
         this.bPick = null;
         this.bQuery = '';
@@ -852,6 +875,13 @@ class FoodAddPage extends Vue {
         return Math.round(b.items.reduce((s, i) => s + i.kcal, 0) / div);
     }
 
+    // Sum of the ingredients in g/ml: the weight of the recipe when none is written (unknown if one is counted by units)
+    get builderWeightSum(): number | null {
+        const b = this.builder;
+        if (!b || !b.items.length || b.items.some(i => !i.amount || !i.unit || i.unit === 'u')) return null;
+        return Math.round(b.items.reduce((s, i) => s + (i.amount ?? 0), 0));
+    }
+
     get builderValid(): boolean {
         const b = this.builder;
         if (!b || !b.name.trim() || !b.items.length) return false;
@@ -862,7 +892,12 @@ class FoodAddPage extends Vue {
         const b = this.builder;
         if (!b || !this.builderValid || this.saving) return;
         this.saving = true;
-        const body = { name: b.name.trim(), kind: b.kind, servings: b.kind === 'recipe' ? Number(b.servings) : 1, items: b.items };
+        const recipe = b.kind === 'recipe';
+        const body: any = { name: b.name.trim(), kind: b.kind, servings: recipe ? Number(b.servings) : 1, items: b.items };
+        if (recipe) {
+            body.total_weight_g = Number(b.weight) > 0 ? Number(b.weight) : null;
+            body.steps = b.steps.split('\n').map(x => x.trim()).filter(Boolean);
+        }
         const req = b.id ? http.put(`/meal-templates/${b.id}`).data(body) : http.post('/meal-templates').data(body);
         req.then(() => {
             this.builder = null;
