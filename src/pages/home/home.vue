@@ -55,7 +55,6 @@
                     <button class="btn-other-routine" @click="openRoutinePicker()" v-if="otherRoutines.length">
                         {{ $t('home.routine.otherRoutine') }}
                     </button>
-                    <button class="btn-other-routine" @click="to('/recommendation')">{{ $t('recommendation.homeCard.title') }}</button>
                     <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
                 </div>
             </div>
@@ -84,7 +83,6 @@
                 </div>
                 <div class="multi-extra">
                     <button class="btn-other-routine" @click="openRoutinePicker()" v-if="otherRoutines.length">{{ $t('home.routine.otherRoutine') }}</button>
-                    <button class="btn-other-routine" @click="to('/recommendation')">{{ $t('recommendation.homeCard.title') }}</button>
                 </div>
                 <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
             </div>

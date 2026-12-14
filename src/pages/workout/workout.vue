@@ -101,6 +101,7 @@
                         </div>
                     </div>
                     <div v-if="addingExercise" class="loading-text">{{ $t('workout.pick.adding') }}</div>
+                    <button v-if="exercises.length === 0" class="btn-action skip" @click="goRecommended()">{{ $t('recommendation.homeCard.title') }}</button>
                     <button
                         v-if="exercises.length > 0"
                         class="btn-action skip"
