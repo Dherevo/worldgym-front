@@ -1,5 +1,14 @@
-import { http, OfflineQueue } from "lib"
+import { http, OfflineQueue, translate } from "lib"
 import userStore from "./userStore";
+
+// The notifications (push and bell) are written by the server in the language it has for the user: keep it the one the app is in
+let localeSynced = false;
+function syncLocale(user: any) {
+    const lang = translate.currentLanguage;
+    if (localeSynced || !lang || user?.locale === lang) return;
+    localeSynced = true;
+    http.put('/account/locale', { locale: lang }).promise().catch(() => { localeSynced = false; });
+}
 
 export default {
 
@@ -15,6 +24,7 @@ export default {
         http.get('/userdata')
         .then(response => {
             userStore.data = response;
+            syncLocale(response);
             resolve(response);
         })
         .catch(reject)

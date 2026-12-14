@@ -380,6 +380,13 @@ class WorkoutPage extends Vue {
         });
     }
 
+    // From an empty free workout: drop it (nothing was logged) and let the app propose a session
+    goRecommended() {
+        http.delete(`/workouts/${this.workoutId}`)
+        .catch(() => {})
+        .finally(() => { this.to('/recommendation'); });
+    }
+
     skippedKey() { return `wg_workout_skipped_${this.workoutId}`; }
 
     saveSkipped() {
