@@ -515,9 +515,10 @@ class FoodAddPage extends Vue {
             this.foods = found;
             this.total = list.total ?? found.length;
 
-            const own = found.find((f: any) => f.off_code === res.code);
+            const strip = (c: string) => String(c ?? '').replace(/^0+/, '');
+            const own = found.find((f: any) => strip(f.off_code) === strip(res.code));
             if (own) this.openSheet(own);
-            else if (!found.length) {
+            else {
                 this.scannedCode = res.code;
                 let result = await this.searchOff();
                 // OFF sometimes says "not found" for a product it has: ask once more before giving up
