@@ -217,7 +217,12 @@ class FoodAddPage extends Vue {
         this.offResults = [];
         this.offSearched = false;
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => { this.loadTplMatches(); this.reload(); }, 250);
+        this.timer = setTimeout(() => {
+            this.loadTplMatches();
+            this.reload();
+            // Open Food Facts is searched at the same time as the own foods, not when the user scrolls to the end
+            if (this.tab === 'all' && this.query.trim().length >= 2) this.searchOff(true);
+        }, 250);
     }
 
     reload() {
