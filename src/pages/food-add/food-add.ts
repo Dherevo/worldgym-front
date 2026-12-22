@@ -383,8 +383,8 @@ class FoodAddPage extends Vue {
 
     // ---- Open Food Facts and barcode ----
 
-    // Returns 'found', 'none' (OFF answered but has nothing) or 'error' (OFF not available)
-    searchOff(silent = false): Promise<'found' | 'none' | 'error'> {
+    // Returns 'found', 'none' (OFF answered but has nothing), 'error' (it could not be asked) or 'stale' (a newer search replaced this one)
+    searchOff(silent = false): Promise<'found' | 'none' | 'error' | 'stale'> {
         const q = this.query.trim();
         if (q.length < 2 && !this.filtersActive) return Promise.resolve('error');
         this.offToken += 1;
@@ -396,20 +396,21 @@ class FoodAddPage extends Vue {
         const isCode = /^\d{6,14}$/.test(q);
         const req = isCode ? http.get(`/foods/off/${q}`) : http.get('/foods/off').data({ q, ...this.activeFilters });
         return req.then((res: any) => {
-            if (token !== this.offToken) return 'none';
+            if (token !== this.offToken) return 'stale';
             this.offResults = isCode ? [res] : (res.items ?? []);
             return this.offResults.length ? 'found' : 'none';
         })
         .catch((e: any) => {
-            if (token !== this.offToken) return 'none';
+            if (token !== this.offToken) return 'stale';
             this.offResults = [];
-            if (isCode && e?.data?.error !== 'off.unavailable') return 'none';
+            // Only a 404 means the product is not there: a network or server failure must not open the new food form
+            if (isCode && e?.status === 404) return 'none';
             this.offFailed = true;
             if (silent) return 'error';
             App.notification(translate.get('nutrition.off.unavailable')).setType('error').show();
             return 'error';
         })
-        .finally(() => { if (token === this.offToken) { this.offSearching = false; this.offSearched = true; } }) as Promise<'found' | 'none' | 'error'>;
+        .finally(() => { if (token === this.offToken) { this.offSearching = false; this.offSearched = true; } }) as Promise<'found' | 'none' | 'error' | 'stale'>;
     }
 
     // The product goes to the catalog (shared with every user, with its barcode and nutrients) and its amount sheet opens
@@ -521,8 +522,14 @@ class FoodAddPage extends Vue {
             else {
                 this.scannedCode = res.code;
                 let result = await this.searchOff();
-                // OFF sometimes says "not found" for a product it has: ask once more before giving up
-                if (result === 'none') result = await this.searchOff();
+                // OFF sometimes says "not found" for a product it has: ask again, waiting a bit, before giving up
+                for (const wait of [1000, 2000]) {
+                    if (result !== 'none') break;
+                    await new Promise(resolve => setTimeout(resolve, wait));
+                    // The user typed something else while waiting
+                    if (this.scannedCode !== res.code) return;
+                    result = await this.searchOff();
+                }
                 if (result === 'none') {
                     App.notification(translate.get('nutrition.scan.notFound')).show();
                     this.query = '';

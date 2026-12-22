@@ -153,7 +153,7 @@ class FoodForm extends Vue {
         })
         .catch((e: any) => {
             if (auto) return;
-            const key = e?.data?.error === 'off.unavailable' ? 'nutrition.off.unavailable' : 'nutrition.foods.barcodeNotFound';
+            const key = e?.status === 404 ? 'nutrition.foods.barcodeNotFound' : 'nutrition.off.unavailable';
             App.notification(translate.get(key)).setType('error').show();
         })
         .finally(() => { this.looking = false; });
