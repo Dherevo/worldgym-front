@@ -92,13 +92,6 @@
         .week-text { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
     }
 
-    .history-link {
-        display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; cursor: pointer; text-align: left;
-        padding: 0.9rem 1.1rem; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface-color); color: inherit; font-size: 1rem; font-weight: 600;
-        .hl-go { color: var(--text-muted); width: 18px; height: 18px; }
-        &:hover { border-color: var(--primary-color); }
-    }
-
     .week-strip {
         display: flex;
         flex-direction: column;
@@ -470,4 +463,12 @@
 .home-page .today-card .section-tile {
     width: 100%;
     .st-head { background: transparent; border-radius: 10px; padding: 0.65rem 0.9rem; .st-title { font-size: 0.9rem; font-weight: 600; } }
+}
+// Workout history under the check-in, with the same outline row
+.home-page .today-card .history-link {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 0; box-sizing: border-box; cursor: pointer;
+    padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: transparent;
+    color: var(--text-color); font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left;
+    .hl-go { color: var(--text-muted); width: 18px; height: 18px; }
+    &:hover { border-color: var(--highlight-text); }
 }

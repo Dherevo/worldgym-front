@@ -58,6 +58,10 @@
                     <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
                     <!-- How the user feels today: feeds the recommended session -->
                     <CheckIn compact />
+                    <button type="button" class="history-link" @click="to('/workouts')">
+                        {{ $t('home.historyBtn') }}
+                        <svg-icon class="hl-go" name="heroicons-outline/chevron-right" />
+                    </button>
                 </div>
             </div>
 
@@ -89,6 +93,10 @@
                 <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
                     <!-- How the user feels today: feeds the recommended session -->
                     <CheckIn compact />
+                    <button type="button" class="history-link" @click="to('/workouts')">
+                        {{ $t('home.historyBtn') }}
+                        <svg-icon class="hl-go" name="heroicons-outline/chevron-right" />
+                    </button>
             </div>
 
             <div class="today-card no-routine" v-else-if="!loadingRoutine">
@@ -99,6 +107,10 @@
                     <button class="btn-secondary" @click="to('/recommendation')">{{ $t('recommendation.homeCard.title') }}</button>
                 </div>
                 <CheckIn compact />
+                <button type="button" class="history-link" @click="to('/workouts')">
+                    {{ $t('home.historyBtn') }}
+                    <svg-icon class="hl-go" name="heroicons-outline/chevron-right" />
+                </button>
             </div>
 
             </template>
@@ -111,12 +123,6 @@
             </div>
 
             <DailyHabits />
-
-            <!-- Workout history -->
-            <button type="button" class="history-link" @click="to('/workouts')">
-                {{ $t('home.historyBtn') }}
-                <svg-icon class="hl-go" name="heroicons-outline/chevron-right" />
-            </button>
 
             <!-- Day picker modal (days of the default routine) -->
             <div v-if="dayPickerEntry" class="modal-overlay" @click.self="dayPickerEntry = null">
