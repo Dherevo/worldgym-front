@@ -760,6 +760,14 @@
 
     .pending-sub { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-secondary); }
     .pending-modal-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    // Abdominals offer: a long search result scrolls inside, so the "no, finish" button stays at hand
+    .abs-quick {
+        display: flex; flex-direction: column; gap: 0.2rem; width: 100%; padding: 0.85rem 1rem; border: none; border-radius: 12px;
+        background: var(--primary-color); color: #fff; font: inherit; text-align: left; cursor: pointer;
+        small { opacity: 0.85; font-size: 0.8rem; }
+        &:disabled { opacity: 0.6; cursor: wait; }
+    }
+    .pending-modal-list.abs-list { max-height: 45vh; overflow-y: auto; > * { flex: none; } }
     .pending-row {
         display: flex;
         flex-direction: column;

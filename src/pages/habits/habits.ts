@@ -23,12 +23,15 @@ class HabitsPage extends Vue {
 
     // The habit whose fields are unfolded
     openId: number | null = null;
+    // The habit being deleted: its row shows a spinner and nothing else can be deleted meanwhile
+    busyId: number | null = null;
 
     newName = '';
     newKind: 'sets' | 'check' = 'sets';
     newSets = '3';
     newReps = '15';
-    newSchedule: 'daily' | 'weekdays' | 'interval' = 'daily';
+    newSchedule: 'daily' | 'weekdays' | 'interval' | 'weekly' = 'daily';
+    newTimes = '2';
     newDays: number[] = [1, 2, 3, 4, 5];
     newEvery = '2';
 
@@ -76,6 +79,7 @@ class HabitsPage extends Vue {
 
     catalogSchedule(t: any): string {
         if (t.schedule_type === 'weekdays') return (t.schedule_days ?? []).map((d: number) => translate.get('habits.page.days.' + d)).join(' ');
+        if (t.schedule_type === 'weekly') return translate.get('habits.page.schedule.timesSummary', { n: t.schedule_every });
         if (t.schedule_type === 'interval') return `${translate.get('habits.page.schedule.every')} ${t.schedule_every} ${translate.get('habits.page.schedule.days')}`;
         return translate.get('habits.page.schedule.daily');
     }
@@ -104,6 +108,17 @@ class HabitsPage extends Vue {
         return h.name ?? translate.get(`habits.names.${h.key}`);
     }
 
+    // The ones every account has stay; the rest (the user's own and the suggested ones, abs included) can be changed and deleted
+    editable(h: any): boolean {
+        return !['steps', 'warmup', 'stretch'].includes(h.key);
+    }
+
+    // Where the habit comes from: made by the user, one of the suggested ones or one every account has
+    origin(h: any): 'own' | 'suggested' | 'builtin' {
+        if (!this.editable(h)) return 'builtin';
+        return h.habit_template_id || h.key ? 'suggested' : 'own';
+    }
+
     // Weekdays are ISO numbers: 1 = Monday ... 7 = Sunday
     onScheduleType(h: any, event: Event) {
         const type = (event.target as HTMLSelectElement).value;
@@ -111,6 +126,8 @@ class HabitsPage extends Vue {
             this.update(h, { schedule_type: 'weekdays', schedule_days: h.schedule_days?.length ? h.schedule_days : [1, 2, 3, 4, 5] });
         } else if (type === 'interval') {
             this.update(h, { schedule_type: 'interval', schedule_every: h.schedule_every ?? 2, schedule_start: localDate() });
+        } else if (type === 'weekly') {
+            this.update(h, { schedule_type: 'weekly', schedule_every: 2 });
         } else {
             this.update(h, { schedule_type: 'daily' });
         }
@@ -128,6 +145,11 @@ class HabitsPage extends Vue {
         if (!value) return;
         // Keeps the anchor day, so changing N does not shift the cycle
         this.update(h, { schedule_type: 'interval', schedule_every: value, schedule_start: h.schedule_start ?? localDate() });
+    }
+
+    onTimes(h: any, event: Event) {
+        const value = Number((event.target as HTMLInputElement).value);
+        if (value >= 1 && value <= 7) this.update(h, { schedule_type: 'weekly', schedule_every: value });
     }
 
     toggleNewDay(day: number) {
@@ -158,15 +180,18 @@ class HabitsPage extends Vue {
     }
 
     remove(h: any) {
+        if (this.busyId !== null) return;
         App.confirm(translate.get('habits.page.confirmDelete', { name: this.habitName(h) }))
         .then((ok: boolean) => {
-            if (!ok) return;
+            if (!ok || this.busyId !== null) return;
+            this.busyId = h.id;
             http.delete(`/habits/${h.id}`)
             .then((res: any) => {
                 this.habits = res.habits ?? [];
                 this.fetchCatalog();
             })
-            .catch(() => App.notification(translate.get('habits.page.errors.delete')).setType('error').show());
+            .catch(() => App.notification(translate.get('habits.page.errors.delete')).setType('error').show())
+            .finally(() => { this.busyId = null; });
         });
     }
 
@@ -199,6 +224,7 @@ class HabitsPage extends Vue {
         if (!this.newName.trim()) return false;
         if (this.newSchedule === 'weekdays' && !this.newDays.length) return false;
         if (this.newSchedule === 'interval' && !(Number(this.newEvery) >= 2 && Number(this.newEvery) <= 30)) return false;
+        if (this.newSchedule === 'weekly' && !(Number(this.newTimes) >= 1 && Number(this.newTimes) <= 7)) return false;
         return this.newKind === 'check' || (Number(this.newSets) >= 1 && Number(this.newReps) >= 1);
     }
 
@@ -214,6 +240,7 @@ class HabitsPage extends Vue {
 
         body.schedule_type = this.newSchedule;
         if (this.newSchedule === 'weekdays') body.schedule_days = this.newDays;
+        if (this.newSchedule === 'weekly') body.schedule_every = Number(this.newTimes);
         if (this.newSchedule === 'interval') {
             body.schedule_every = Number(this.newEvery);
             body.schedule_start = localDate();

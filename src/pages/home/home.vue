@@ -56,6 +56,8 @@
                         {{ $t('home.routine.otherRoutine') }}
                     </button>
                     <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
+                    <!-- How the user feels today: feeds the recommended session -->
+                    <CheckIn compact />
                 </div>
             </div>
 
@@ -85,6 +87,8 @@
                     <button class="btn-other-routine" @click="openRoutinePicker()" v-if="otherRoutines.length">{{ $t('home.routine.otherRoutine') }}</button>
                 </div>
                 <div class="free-zone"><button class="btn-free" @click="startEmptyWorkout()">{{ $t('home.routine.freeWorkout') }}</button></div>
+                    <!-- How the user feels today: feeds the recommended session -->
+                    <CheckIn compact />
             </div>
 
             <div class="today-card no-routine" v-else-if="!loadingRoutine">
@@ -94,21 +98,19 @@
                     <button class="btn-secondary" @click="to('/routines')">{{ $t('home.routine.manage') }}</button>
                     <button class="btn-secondary" @click="to('/recommendation')">{{ $t('recommendation.homeCard.title') }}</button>
                 </div>
+                <CheckIn compact />
             </div>
 
             </template>
 
             <!-- Daily must-dos (steps, abs...) -->
-            <!-- How the user feels today: feeds the recommended session -->
-            <CheckIn compact />
-
             <!-- Calories eaten against the ones burned today -->
             <div class="energy-home" v-if="energy?.ready" @click="to('/nutrition')">
                 <div class="energy-home-title">{{ $t('nutrition.homeTitle') }} <span>›</span></div>
                 <EnergyBar :day="energy" />
             </div>
 
-            <DailyHabits :restDay="restMode" />
+            <DailyHabits />
 
             <!-- Workout history -->
             <button type="button" class="history-link" @click="to('/workouts')">

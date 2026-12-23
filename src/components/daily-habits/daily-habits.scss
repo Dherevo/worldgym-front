@@ -2,135 +2,75 @@
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: 16px;
-    padding: 1.25rem 1.5rem;
+    padding: 1.1rem 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
 
+    button { font: inherit; cursor: pointer; min-height: 0; }
+
     .dh-head {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        h2 { margin: 0; font-size: 1.1rem; }
-        // "History": a small outlined button (it was a loose link)
-        .dh-link {
-            display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.4rem 0.85rem; border-radius: 999px;
-            border: 1.5px solid var(--border-color); background: var(--surface-2); color: var(--text-secondary);
-            font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
-            &:active { background: var(--surface-3); }
-            @media (hover: hover) { &:hover { border-color: var(--primary-color); color: var(--primary-color); } }
-        }
-    }
-
-    .dh-days {
-        display: flex;
-        gap: 0.35rem;
-        button {
-            border: 1px solid var(--border-color);
-            background: transparent;
-            color: var(--text-secondary);
-            border-radius: 999px;
-            padding: 0.3rem 0.85rem;
-            font-size: 0.85rem;
-            cursor: pointer;
+        gap: 0.6rem;
+        h2 { margin: 0; font-size: 1.05rem; }
+        .dh-count { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); &.done { color: var(--tint-green-text); } }
+        .dh-day {
+            margin-left: auto; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem;
+            border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary);
             &.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
         }
-    }
-
-    .habit-sync {
-        display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; margin-top: 0.4rem;
-        .sync-btn { background: var(--tint-blue-bg); color: var(--tint-blue-text); border: none; border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; &:disabled { opacity: 0.6; cursor: default; } }
-        small { color: var(--text-muted); font-size: 0.75rem; }
-    }
-
-    .dh-tip {
-        background: var(--tint-blue-bg);
-        color: var(--tint-blue-text);
-        border-radius: 10px;
-        padding: 0.65rem 0.9rem;
-        font-size: 0.9rem;
+        .dh-link { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; white-space: nowrap; }
     }
 
     .dh-loading { color: var(--text-secondary); }
 
-    .habit {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.9rem;
-        padding: 0.75rem 0.9rem;
-        border-radius: 12px;
-        background: var(--surface-2);
-        border: 1px solid transparent;
+    .dh-steps {
+        display: flex; flex-direction: column; gap: 0.5rem;
 
-        &.done { border-color: var(--tint-green-text); .habit-name { text-decoration: line-through; opacity: 0.8; } }
-
-        .check {
-            flex: none;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 2px solid var(--border-color);
-            background: transparent;
-            color: transparent;
-            font-size: 1.1rem;
-            font-weight: 800;
-            cursor: pointer;
-            &:hover:not(:disabled) { border-color: var(--tint-green-text); }
-            &:disabled { opacity: 0.5; cursor: wait; }
+        .dh-steps-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+        .dh-steps-value {
+            display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem; padding: 0; border: none; background: none; color: var(--text-color);
+            strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+            span { font-size: 0.85rem; color: var(--text-secondary); }
         }
-        &.done .check { background: var(--tint-green-text); border-color: var(--tint-green-text); color: #04210f; }
-
-        .habit-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-
-        .habit-title {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 0.25rem 0.75rem;
-            .habit-name { font-weight: 700; }
-            .habit-goal { font-size: 0.8rem; color: var(--text-secondary); }
+        .sync-btn {
+            display: inline-flex; align-items: center; gap: 0.35rem; flex: none; padding: 0.5rem 0.9rem; border: none; border-radius: 999px;
+            background: var(--tint-blue-bg); color: var(--tint-blue-text); font-size: 0.85rem; font-weight: 600;
+            &:disabled { opacity: 0.6; cursor: default; }
+            .spin { animation: dh-spin 0.9s linear infinite; }
         }
-
-        .habit-inputs {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            input {
-                width: 90px;
-                border: 1px solid var(--border-color);
-                border-radius: 8px;
-                padding: 0.4rem 0.6rem;
-                font-size: 0.95rem;
-                background: var(--surface-color);
-                color: var(--text-color);
-                outline: none;
-                &:focus { border-color: var(--primary-color); }
-            }
-            input + span + input { width: 70px; }
-        }
-
-        .bar {
-            height: 6px;
-            border-radius: 999px;
-            background: var(--surface-3);
-            overflow: hidden;
-            .fill { height: 100%; background: var(--primary-color); transition: width 0.25s; }
-        }
+        .bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; .fill { height: 100%; background: var(--primary-color); transition: width 0.25s; } }
         &.done .bar .fill { background: var(--tint-green-text); }
+        .dh-steps-edit {
+            display: flex; gap: 0.5rem;
+            input { width: 110px; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.4rem 0.6rem; background: var(--surface-2); color: var(--text-color); }
+            .dh-mark { border: 1px solid var(--border-color); border-radius: 8px; padding: 0.4rem 0.75rem; background: transparent; color: var(--text-secondary); font-size: 0.85rem; }
+        }
+        small { font-size: 0.75rem; }
     }
 
-    @media (max-width: 768px) { padding: 1rem; }
+    .dh-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; }
+
+    .dh-chip {
+        display: flex; align-items: center; gap: 0.55rem; min-width: 0; padding: 0.55rem 0.7rem; text-align: left;
+        border: 1px solid var(--border-color); border-radius: 12px; background: var(--surface-2); color: var(--text-color);
+
+        .dh-mark-dot {
+            flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+            border: 2px solid var(--border-color); font-size: 0.7rem; font-weight: 800;
+        }
+        .dh-chip-text { display: flex; flex-direction: column; min-width: 0; }
+        .dh-name { font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        small { font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        small:empty { display: none; }
+        &.auto .dh-mark-dot { border-style: dashed; }
+        &.done {
+            background: var(--tint-green-bg); border-color: var(--tint-green-text);
+            .dh-mark-dot { border: 2px solid var(--tint-green-text); background: var(--tint-green-text); color: var(--surface-color); }
+        }
+        &:disabled { opacity: 0.6; cursor: wait; }
+    }
 }
 
-.daily-habits .habit-note {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.daily-habits .habit-last {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    &.never { color: var(--text-muted); font-style: italic; }
-}
+@keyframes dh-spin { to { transform: rotate(360deg); } }

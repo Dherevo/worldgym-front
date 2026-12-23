@@ -21,8 +21,8 @@ export default {
             behind: 'No arribaràs als {{total}} dies aquesta setmana, no passa res: la rotació continua.',
             trained: 'Avui ja has entrenat',
             complete: 'Setmana completada!',
-            restSub: 'Dia de descans: només els obligats d\'avui (passos i abdominals). Fins la setmana que ve.',
-            restSubTrained: 'Descansa i fes només els obligats d\'avui (passos i abdominals).',
+            restSub: 'Dia de descans: només els obligats d\'avui. Fins la setmana que ve.',
+            restSubTrained: 'Descansa i fes només els obligats d\'avui.',
             trainAnyway: 'Entrenar igualment',
         },
         quickAccess: {
@@ -79,8 +79,8 @@ export default {
             behind: 'No llegarás a los {{total}} días esta semana, no pasa nada: la rotación continúa.',
             trained: 'Hoy ya has entrenado',
             complete: '¡Semana completada!',
-            restSub: 'Día de descanso: solo los obligatorios de hoy (pasos y abdominales). Hasta la semana que viene.',
-            restSubTrained: 'Descansa y haz solo los obligatorios de hoy (pasos y abdominales).',
+            restSub: 'Día de descanso: solo los obligatorios de hoy. Hasta la semana que viene.',
+            restSubTrained: 'Descansa y haz solo los obligatorios de hoy.',
             trainAnyway: 'Entrenar igualmente',
         },
         quickAccess: {
@@ -137,8 +137,8 @@ export default {
             behind: 'You will not reach {{total}} days this week, no worries: the rotation carries on.',
             trained: 'You already trained today',
             complete: 'Week completed!',
-            restSub: 'Rest day: only today\'s must-dos (steps and abs). See you next week.',
-            restSubTrained: 'Rest and do only today\'s must-dos (steps and abs).',
+            restSub: 'Rest day: only today\'s must-dos. See you next week.',
+            restSubTrained: 'Rest and do only today\'s must-dos.',
             trainAnyway: 'Train anyway',
         },
         quickAccess: {
