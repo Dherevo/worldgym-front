@@ -452,11 +452,22 @@ class WorkoutPage extends Vue {
         .finally(() => { this.addingExercise = false; });
     }
 
+    // The API keeps nothing of a workout without sets or shorter than a minute: it answers empty, and the user is told.
+    // (An answer given offline, still to be sent, is not one of these)
+    notKept(res: any): boolean {
+        if (res?.id || res?.offline) return false;
+        App.notification(translate.get('workout.notKept')).show();
+        return true;
+    }
+
     finishRoutine() {
         this.flushRest();
         http.put(`/workouts/${this.workoutId}`)
         .data({ status: 'finished', finished_at: new Date().toISOString() })
-        .then((res: any) => { this.activeSeconds = res?.active_seconds ?? null; })
+        .then((res: any) => {
+            if (this.notKept(res)) this.to('/');
+            else this.activeSeconds = res?.active_seconds ?? null;
+        })
         .catch(() => {});
         this.clearProgress();
         this.state = 'done';
@@ -1295,9 +1306,11 @@ class WorkoutPage extends Vue {
                 this.flushRest();
                 http.put(`/workouts/${this.workoutId}`)
                 .data({ status: 'finished', finished_at: new Date().toISOString() })
-                .then(() => {})
-                .catch(() => {})
-                .finally(() => {
+                .then((res: any) => {
+                    this.clearProgress();
+                    this.to(this.notKept(res) ? '/' : '/workouts');
+                })
+                .catch(() => {
                     this.clearProgress();
                     this.to('/workouts');
                 });
