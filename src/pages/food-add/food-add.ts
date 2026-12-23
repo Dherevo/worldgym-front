@@ -325,7 +325,8 @@ class FoodAddPage extends Vue {
         const el = this.$refs.offEnd as HTMLElement | undefined;
         if (!el || !this.offWanted || this.offSearched || this.offSearching) return;
         this.endObserver = new IntersectionObserver(entries => {
-            if (!entries.some(e => e.isIntersecting)) return;
+            // While scanning, the scanner searches by itself: a second search here would replace it and its answer would be lost
+            if (this.scanning || !entries.some(e => e.isIntersecting)) return;
             this.endObserver?.disconnect();
             this.endObserver = null;
             this.searchOff(true);
@@ -491,10 +492,12 @@ class FoodAddPage extends Vue {
     }
 
     // Scans a barcode: the food of the catalog with it opens straight away; if there is none, Open Food Facts is
-    // searched, and if it has nothing either, the new food form opens with the code
+    // searched, and if it has nothing either, it asks whether to scan again (the camera can misread a code) or to
+    // make a new food with it
     async scanFood() {
         if (this.scanning) return;
         this.scanning = true;
+        let again = false;
         try {
             const res = await scanBarcode();
             if (res.status === 'installing') {
@@ -521,19 +524,15 @@ class FoodAddPage extends Vue {
             if (own) this.openSheet(own);
             else {
                 this.scannedCode = res.code;
-                let result = await this.searchOff();
-                // OFF sometimes says "not found" for a product it has: ask again, waiting a bit, before giving up
-                for (const wait of [1000, 2000]) {
-                    if (result !== 'none') break;
-                    await new Promise(resolve => setTimeout(resolve, wait));
-                    // The user typed something else while waiting
-                    if (this.scannedCode !== res.code) return;
-                    result = await this.searchOff();
-                }
-                if (result === 'none') {
-                    App.notification(translate.get('nutrition.scan.notFound')).show();
-                    this.query = '';
-                    this.foodForm = { food: null, preset: '', code: res.code };
+                if (await this.searchOff() === 'none' && this.scannedCode === res.code) {
+                    again = await App.confirm(translate.get('nutrition.scan.notFound', { code: res.code }), {
+                        confirmButton: { content: translate.get('nutrition.scan.again') },
+                        cancelButton: { content: translate.get('nutrition.scan.create'), icon: 'prime/plus' },
+                    });
+                    if (!again) {
+                        this.query = '';
+                        this.foodForm = { food: null, preset: '', code: res.code };
+                    }
                 }
             }
         } catch {
@@ -541,6 +540,7 @@ class FoodAddPage extends Vue {
         } finally {
             this.scanning = false;
         }
+        if (again) await this.scanFood();
     }
 
     openFoodForm() {
