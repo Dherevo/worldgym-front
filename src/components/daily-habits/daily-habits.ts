@@ -1,36 +1,33 @@
-import { Component, Vue, Prop, Watch, toNative } from "vue-facing-decorator";
+import { Component, Vue, Watch, toNative } from "vue-facing-decorator";
 import { http, App, translate } from "lib";
 import localDate from "@/modules/localDate";
 import { lastDoneLabel } from "@/modules/lastDone";
 import { celebrate } from "@/modules/confetti";
-import SectionTile from "@/components/section-tile/section-tile.vue";
 import { isApp } from "@/modules/platform";
 import { healthState, connectHealth, syncSteps } from "@/modules/healthSteps";
 import type { HealthState } from "@/modules/healthSteps";
 
-// Daily must-dos (steps, abs, custom) shown on the home page, whatever the routine day is.
-// Collapsed into a title row with the day's progress; the list opens in a modal.
+// Daily must-dos (steps, abs, custom) shown on the home page, whatever the routine day is:
+// the steps with their sync button, and the rest as chips that are ticked with a tap.
 // Habits done inside the workout screen (always on), so they are not listed as daily to-dos.
 // Abdominals is listed too, but as a read-only check: it is ticked by doing abdominals in any workout
 const IN_WORKOUT = ['warmup', 'stretch'];
 
-@Component({ components: { SectionTile } })
+@Component
 class DailyHabits extends Vue {
 
-    open = false;
-
-    @Prop({ type: Boolean, default: false })
-    restDay!: boolean;
+    // The steps written by hand: shown by tapping the figure
+    editingSteps = false;
 
     habits: any[] = [];
-    drafts: Record<number, { value: string; sets: string; reps: string }> = {};
+    drafts: Record<number, { value: string }> = {};
     loading = false;
     savingId: number | null = null;
 
     readonly today = localDate();
     readonly yesterday = localDate(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 1));
 
-    // The modal can also show yesterday, to tick what was forgotten. It goes back to today when closed
+    // The card can also show yesterday, to tick what was forgotten
     day: 'today' | 'yesterday' = 'today';
 
     get date(): string {
@@ -91,11 +88,6 @@ class DailyHabits extends Vue {
         celebrate();
     }
 
-    @Watch('open')
-    onOpenChange(open: boolean) {
-        if (!open && this.day !== 'today') this.setDay('today');
-    }
-
     setDay(day: 'today' | 'yesterday') {
         if (this.day === day) return;
         this.day = day;
@@ -119,11 +111,7 @@ class DailyHabits extends Vue {
 
         const drafts: Record<number, any> = {};
         for (const h of this.habits) {
-            drafts[h.id] = {
-                value: h.log?.value != null ? String(h.log.value) : '',
-                sets: h.log?.sets_done != null ? String(h.log.sets_done) : '',
-                reps: h.log?.reps != null ? String(h.log.reps) : '',
-            };
+            drafts[h.id] = { value: h.log?.value != null ? String(h.log.value) : '' };
         }
         this.drafts = drafts;
     }
@@ -133,7 +121,12 @@ class DailyHabits extends Vue {
     }
 
     get doneCount(): number {
-        return this.habits.filter(h => h.log?.completed).length;
+        return this.habits.filter(h => this.isDone(h)).length;
+    }
+
+    // A weekly habit whose week is already reached counts as done, though it was not today
+    isDone(h: any): boolean {
+        return !!h.log?.completed || (!!h.week_target && h.week_done >= h.week_target);
     }
 
     get allDone(): boolean {
@@ -148,19 +141,35 @@ class DailyHabits extends Vue {
         return h.name ?? translate.get(`habits.names.${h.key}`);
     }
 
-    // Protein ticks itself from the food diary: how much is eaten against the minimum of the day
-    proteinNote(h: any): string {
-        return translate.get('habits.card.proteinAuto', { n: h.log?.value ?? 0, goal: h.auto_target ?? '—' });
+    get steps(): any | null {
+        return this.habits.find(h => h.kind === 'steps') ?? null;
+    }
+
+    get chips(): any[] {
+        return this.habits.filter(h => h.kind !== 'steps');
+    }
+
+    // Ticked by something else (the abdominals of a workout, the food diary): the chip only informs
+    isAuto(h: any): boolean {
+        return h.in_workout || h.auto === 'protein';
+    }
+
+    tapChip(h: any) {
+        if (!this.isAuto(h)) return this.toggle(h);
+        const key = h.auto === 'protein' ? 'habits.card.proteinAuto' : 'habits.card.absHint';
+        App.notification(translate.get(key, { n: h.log?.value ?? 0, goal: h.auto_target ?? '—' })).show();
+    }
+
+    chipNote(h: any): string {
+        if (h.auto === 'protein') return `${h.log?.value ?? 0} / ${h.auto_target ?? '—'} g`;
+        const goal = h.kind === 'sets' && !h.in_workout ? `${h.target_sets} × ${h.target_reps}` : '';
+        if (h.week_target) return translate.get('habits.card.weekProgress', { done: h.week_done, target: h.week_target });
+        if (h.log?.completed) return goal;
+        return [goal, lastDoneLabel(h.last_done)].filter(Boolean).join(' · ');
     }
 
     format(n: number): string {
         return n.toLocaleString(({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' } as any)[translate.currentLanguage] ?? 'ca-ES');
-    }
-
-    goalLabel(h: any): string {
-        if (h.kind === 'steps') return `${this.format(h.target_value)} ${translate.get('habits.card.steps')}`;
-        if (h.kind === 'sets' && !h.in_workout) return `${h.target_sets} × ${h.target_reps}`;
-        return '';
     }
 
     progress(h: any): number {
@@ -168,22 +177,6 @@ class DailyHabits extends Vue {
         if (h.kind === 'steps' && h.target_value) return Math.min(100, Math.round(((h.log?.value ?? 0) / h.target_value) * 100));
         if (h.kind === 'sets' && h.target_sets) return Math.min(100, Math.round(((h.log?.sets_done ?? 0) / h.target_sets) * 100));
         return 0;
-    }
-
-    get tip(): string {
-        const steps = this.habits.find(h => h.key === 'steps');
-        if (!steps || this.day !== 'today') return '';
-
-        const goal = this.format(steps.target_value);
-        const walked = steps.log?.value ?? 0;
-
-        if (steps.log?.completed) return translate.get('habits.tips.stepsDone');
-        if (walked > 0) return translate.get('habits.tips.stepsLeft', { n: this.format(Math.max(0, steps.target_value - walked)) });
-        if (this.restDay) return translate.get('habits.tips.rest', { goal });
-
-        // A different generic tip each day
-        const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-        return translate.get(`habits.tips.general${(dayOfYear % 4) + 1}`, { goal });
     }
 
     private save(h: any, body: any) {
@@ -209,12 +202,6 @@ class DailyHabits extends Vue {
         const value = this.drafts[h.id].value;
         if (value === '') return;
         this.save(h, { value: Number(value) });
-    }
-
-    saveSets(h: any) {
-        const d = this.drafts[h.id];
-        if (d.sets === '' && d.reps === '') return;
-        this.save(h, { sets_done: Number(d.sets || 0), reps: d.reps === '' ? null : Number(d.reps) });
     }
 }
 export default toNative(DailyHabits);

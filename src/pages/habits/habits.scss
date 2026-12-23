@@ -190,3 +190,10 @@
         .page-header { flex-direction: column; }
     }
 }
+
+.habits-page .hp-spin {
+    justify-self: center; width: 22px; height: 22px; border-radius: 50%;
+    border: 3px solid var(--border-color); border-top-color: var(--primary-color); animation: hp-spin 0.8s linear infinite;
+}
+
+@keyframes hp-spin { to { transform: rotate(360deg); } }

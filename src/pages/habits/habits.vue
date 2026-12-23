@@ -21,15 +21,16 @@
 
                 <div v-for="(h, i) in listed" :key="h.id" class="hp-block" :class="{ dragging: dragFromIdx === i, open: openId === h.id }"
                     @dragover.prevent @drop="dropOn(i)">
-                    <SwipeRow :enabled="h.key === null" :actions="['delete']" class="hp-swipe" @delete="remove(h)">
+                    <SwipeRow :enabled="editable(h)" :actions="['delete']" class="hp-swipe" @delete="remove(h)">
                         <div class="hp-row" :class="{ inactive: !h.is_active }">
                             <span class="drag-handle" draggable="true" :title="$t('habits.page.dragToReorder')"
                                 @dragstart="dragStart(i)" @dragend="dragEnd()">⠿</span>
                             <button type="button" class="hp-main" @click="toggleOpen(h)">
-                                <span class="hp-name">{{ habitName(h) }}<i v-if="h.auto" class="hp-auto">{{ $t('habits.page.auto') }}</i></span>
+                                <span class="hp-name">{{ habitName(h) }}<i class="hp-auto" :class="origin(h)">{{ $t('habits.page.origin.' + origin(h)) }}</i><i v-if="h.auto" class="hp-auto">{{ $t('habits.page.auto') }}</i></span>
                                 <small class="hp-summary">{{ summary(h) }}</small>
                             </button>
-                            <ion-toggle class="hp-toggle" mode="md" :checked="h.is_active" @ionChange="onActive(h, $event)" />
+                            <span v-if="busyId === h.id" class="hp-spin" role="status"></span>
+                            <ion-toggle v-else class="hp-toggle" mode="md" :checked="h.is_active" @ionChange="onActive(h, $event)" />
                         </div>
                     </SwipeRow>
 
@@ -51,19 +52,24 @@
                             </label>
                         </div>
 
-                        <div v-if="h.key === null" class="schedule-line">
+                        <div v-if="editable(h)" class="schedule-line">
                             <label class="field">
                                 <span>{{ $t('habits.page.schedule.label') }}</span>
                                 <select :value="h.schedule_type" @change="onScheduleType(h, $event)">
                                     <option value="daily">{{ $t('habits.page.schedule.daily') }}</option>
                                     <option value="weekdays">{{ $t('habits.page.schedule.weekdays') }}</option>
                                     <option value="interval">{{ $t('habits.page.schedule.interval') }}</option>
+                                    <option value="weekly">{{ $t('habits.page.schedule.weekly') }}</option>
                                 </select>
                             </label>
                             <div v-if="h.schedule_type === 'weekdays'" class="day-chips">
                                 <button v-for="d in 7" :key="d" type="button" class="chip" :class="{ on: h.schedule_days.includes(d) }"
                                     @click="toggleDay(h, d)">{{ $t('habits.page.days.' + d) }}</button>
                             </div>
+                            <label v-else-if="h.schedule_type === 'weekly'" class="field every">
+                                <input type="number" min="1" max="7" :value="h.schedule_every" @change="onTimes(h, $event)" />
+                                <span>{{ $t('habits.page.schedule.times') }}</span>
+                            </label>
                             <label v-else-if="h.schedule_type === 'interval'" class="field every">
                                 <span>{{ $t('habits.page.schedule.every') }}</span>
                                 <input type="number" min="2" max="30" :value="h.schedule_every" @change="onEvery(h, $event)" />
@@ -121,12 +127,17 @@
                             <option value="daily">{{ $t('habits.page.schedule.daily') }}</option>
                             <option value="weekdays">{{ $t('habits.page.schedule.weekdays') }}</option>
                             <option value="interval">{{ $t('habits.page.schedule.interval') }}</option>
+                            <option value="weekly">{{ $t('habits.page.schedule.weekly') }}</option>
                         </select>
                     </label>
                     <div v-if="newSchedule === 'weekdays'" class="day-chips">
                         <button v-for="d in 7" :key="d" type="button" class="chip" :class="{ on: newDays.includes(d) }"
                             @click="toggleNewDay(d)">{{ $t('habits.page.days.' + d) }}</button>
                     </div>
+                    <label v-else-if="newSchedule === 'weekly'" class="field every">
+                        <input type="number" min="1" max="7" v-model="newTimes" />
+                        <span>{{ $t('habits.page.schedule.times') }}</span>
+                    </label>
                     <label v-else-if="newSchedule === 'interval'" class="field every">
                         <span>{{ $t('habits.page.schedule.every') }}</span>
                         <input type="number" min="2" max="30" v-model="newEvery" />

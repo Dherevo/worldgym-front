@@ -465,3 +465,9 @@
 @media (max-width: 768px) {
     .home-page .today-card.multi .multi-item { flex-direction: column; align-items: stretch; }
 }
+
+// The check-in inside the routine card: a row with an outline, not a card inside a card
+.home-page .today-card .section-tile {
+    width: 100%;
+    .st-head { background: transparent; border-radius: 10px; padding: 0.65rem 0.9rem; .st-title { font-size: 0.9rem; font-weight: 600; } }
+}

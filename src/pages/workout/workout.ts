@@ -74,6 +74,7 @@ class WorkoutPage extends Vue {
     lastSetRef: { weId: number; id: number } | null = null;
     pendingRest: { weId: number; id: number; taken: number } | null = null;
     absOptions: any[] = [];
+    absQuery = '';
     absOffered = false;
     noteText = '';
     coreGroupId: number | null = null;
@@ -816,12 +817,52 @@ class WorkoutPage extends Vue {
             .then((res: any) => {
                 const core = (res.items ?? []).find((g: any) => String(g.name).toLowerCase() === 'core');
                 this.coreGroupId = core?.id ?? null;
-                return core ? http.get('/exercises').data({ muscle_group_id: core.id, pageSize: 60 }) : { items: [] };
+                return core ? http.get('/exercises').data({ muscle_group_id: core.id, pageSize: 100 }) : { items: [] };
             })
             .then((res: any) => { this.absOptions = res.items ?? []; return this.absOptions; })
             .catch(() => [] as any[]);
         }
         return this.absPromise as Promise<any[]>;
+    }
+
+    // Without searching, only a few common ones that need no equipment (ids of the catalog; if they are not there, the first ones)
+    get absShown(): any[] {
+        const q = this.absQuery.trim().toLowerCase();
+        if (q) return this.absOptions.filter((e: any) => String(e.name).toLowerCase().includes(q)).slice(0, 20);
+        const common = [25, 117, 26, 151, 129, 58].map(id => this.absOptions.find((e: any) => e.id === id)).filter(Boolean);
+        return common.length ? common : this.absOptions.slice(0, 6);
+    }
+
+    // The quick routine, already chosen: crunch, dead bug and side plank (empty if the catalog does not have them all)
+    get absQuick(): any[] {
+        const list = [25, 58, 129].map(id => this.absOptions.find((e: any) => e.id === id)).filter(Boolean);
+        return list.length === 3 ? list : [];
+    }
+
+    // The three go to the end of the workout, one after the other
+    async chooseAbsQuick() {
+        if (this.addingExercise) return;
+        this.addingExercise = true;
+        const first = this.exercises.length;
+        try {
+            for (const ex of this.absQuick) {
+                const res: any = await http.post(`/workouts/${this.workoutId}/exercises`).data({ exercise_id: ex.id });
+                this.exercises.push({ ...res, sets: res.sets ?? [] });
+            }
+        } catch {
+            App.notification(translate.get('workout.errors.addExercise')).setType('error').show();
+        } finally {
+            this.addingExercise = false;
+        }
+        // With some added it goes on with those
+        if (this.exercises.length === first) return;
+        this.absWeId = this.exercises[first].id;
+        this.currentExerciseIdx = first;
+        this.doneCount = 0;
+        this.loggedSets = [];
+        this.loadExerciseHistory();
+        this.state = 'idle';
+        this.saveProgress();
     }
 
     hasAbsExercise(): boolean {
@@ -834,7 +875,7 @@ class WorkoutPage extends Vue {
 
     finishOrOfferAbs() {
         const h = this.absHabit;
-        if (this.isFreeWorkout || this.absOffered || !h || h.log?.completed) { this.finishRoutine(); return; }
+        if (this.isFreeWorkout || this.absOffered || !h || h.log?.completed || (h.week_target && h.week_done >= h.week_target)) { this.finishRoutine(); return; }
 
         this.absOffered = true;
         if (!this.absOptions.length) this.state = 'loading';

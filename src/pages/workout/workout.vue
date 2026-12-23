@@ -70,8 +70,13 @@
                 <div v-if="state === 'abs-offer'" class="action-block pick-exercise-block">
                     <p class="action-label">{{ $t('workout.abs.question') }}</p>
                     <p class="pending-sub">{{ $t('workout.abs.sub') }}</p>
-                    <div class="pending-modal-list">
-                        <button v-for="ex in absOptions" :key="ex.id" class="pending-row" :disabled="addingExercise" @click="chooseAbs(ex)">
+                    <button v-if="absQuick.length" type="button" class="abs-quick" :disabled="addingExercise" @click="chooseAbsQuick()">
+                        <strong>{{ $t('workout.abs.quick') }}</strong>
+                        <small>{{ absQuick.map(e => e.name).join(' · ') }}</small>
+                    </button>
+                    <SearchInput v-model="absQuery" class="abs-search" :placeholder="$t('workout.abs.search')" />
+                    <div class="pending-modal-list abs-list">
+                        <button v-for="ex in absShown" :key="ex.id" class="pending-row" :disabled="addingExercise" @click="chooseAbs(ex)">
                             <span>{{ ex.name }}</span>
                             <small v-if="ex.equipment">{{ ex.equipment.name }}</small>
                         </button>
