@@ -1,7 +1,12 @@
 <template>
     <AppPage name="nutrition-page" layout="backoffice">
         <div class="nutrition-page">
-            <h1><svg-icon name="awesome-solid/utensils" class="title-icon"/> {{ $t('nutrition.title') }}</h1>
+            <div class="title-row">
+                <h1><svg-icon name="awesome-solid/utensils" class="title-icon"/> {{ $t('nutrition.title') }}</h1>
+                <button type="button" class="history-btn" :aria-label="$t('nutrition.historyBtn')" :title="$t('nutrition.historyBtn')" @click="to('/nutrition/history')">
+                    <svg-icon name="heroicons-outline/calendar-days" />
+                </button>
+            </div>
 
             <div v-if="noPlantsAlert" class="weigh-banner plants-banner">
                 <span>{{ $t('nutrition.noPlants') }}</span>
@@ -217,11 +222,6 @@
                     <li v-for="n in 6" :key="n">{{ $t('nutrition.calc.tip' + n) }}</li>
                 </ul>
             </details>
-
-            <button type="button" class="history-btn" @click="to('/nutrition/history')">
-                <svg-icon name="heroicons-outline/calendar-days" /> {{ $t('nutrition.historyBtn') }}
-                <svg-icon class="hb-go" name="heroicons-outline/chevron-right" />
-            </button>
         </div>
     </AppPage>
 </template>
