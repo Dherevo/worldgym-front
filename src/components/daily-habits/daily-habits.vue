@@ -5,6 +5,9 @@
             <span class="dh-count" :class="{ done: allDone }" v-if="statusLabel">{{ statusLabel }}</span>
             <button type="button" class="dh-day" :class="{ on: day === 'yesterday' }" @click="setDay(day === 'today' ? 'yesterday' : 'today')">{{ $t('habits.card.dayYesterday') }}</button>
             <a class="dh-link" @click.prevent="to('/habit-progress')" href="/habit-progress">{{ $t('habits.card.history') }} ›</a>
+            <button type="button" class="dh-config" :aria-label="$t('habits.page.title')" :title="$t('habits.page.title')" @click="to('/habits')">
+                <svg-icon name="heroicons-outline/cog-6-tooth" />
+            </button>
         </div>
 
         <div v-if="loading && !habits.length" class="dh-loading">{{ $t('habits.card.loading') }}</div>
